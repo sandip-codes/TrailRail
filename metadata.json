@@ -1,0 +1,6 @@
+{
+  "name": "TrailMate",
+  "description": "A beginner-friendly outdoor adventure guide, backpacking checklist, budget planner, and community stories hub for exploring India's Himalayan trails.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

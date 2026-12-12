@@ -1,0 +1,585 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrailMate — Budget Planner Tool</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="28db96db5596b8ef===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#244B36',
+        'deep-charcoal': '#202923',
+        'warm-cream': '#F5F3EB',
+        'earthy-beige': '#D9D1BE',
+        'muted-orange': '#D98B52',
+        'primary': '#244B36',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F6750',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D98B52',
+        'on-secondary': '#202923',
+        'secondary-container': '#FFEDE4',
+        'on-secondary-container': '#502500',
+        'background': '#F5F3EB',
+        'on-background': '#202923',
+        'surface': '#F5F3EB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFECE1',
+        'surface-container': '#D9D1BE',
+        'surface-container-high': '#CFC6B0',
+        'on-surface': '#202923',
+        'on-surface-variant': '#414943',
+        'outline': '#717973',
+        'outline-variant': '#C9C1AE',
+        'inverse-surface': '#202923',
+        'inverse-on-surface': '#F5F3EB',
+        'success': '#244B36',
+        'on-success': '#FFFFFF',
+        'warning': '#8E4E1A',
+        'on-warning': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- STICKY NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-surface/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+        <a href="../trailmate-home/TrailMateHome.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-primary text-on-primary">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 19L9.5 7L14 14L17 10L21 19H3Z"></path>
+              <path d="M9.5 7L11.5 10.5"></path>
+            </svg>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface leading-none">TrailMate</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">First-Time Trail Guide</span>
+          </span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="../trailmate-home/TrailMateHome.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Home</a>
+          <a href="../trailmate-destination-detail/TrailMateDestinationDetail.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Explore</a>
+          <a href="../trailmate-home/TrailMateHome.html#start-here" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Trekking &amp; Camping</a>
+          <a href="../trailmate-checklist/TrailMateChecklist.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Backpacking Checklist</a>
+          <a href="#planner" class="font-body text-label-lg text-primary border-b-2 border-primary pb-0.5 font-medium">Budget Planner</a>
+          <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Community</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../trailmate-destination-detail/TrailMateDestinationDetail.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Start Exploring</span>
+          </a>
+
+          <button id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-low text-on-surface hover:bg-surface-container">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobileMenu" hidden class="lg:hidden border-t border-outline-variant bg-surface px-gutter-md py-gutter-md">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-sm">
+          <a href="../trailmate-home/TrailMateHome.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Home</a>
+          <a href="../trailmate-destination-detail/TrailMateDestinationDetail.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Explore</a>
+          <a href="../trailmate-home/TrailMateHome.html#start-here" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Trekking &amp; Camping</a>
+          <a href="../trailmate-checklist/TrailMateChecklist.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Backpacking Checklist</a>
+          <a href="#planner" class="py-2 font-body text-label-lg text-primary font-medium">Budget Planner</a>
+          <a href="../trailmate-home/TrailMateHome.html#community" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Community</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="planner" class="flex-1">
+
+      <!-- Page Header -->
+      <section class="bg-surface-container-low border-b border-outline-variant py-gutter-xl">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-primary uppercase tracking-wider">TrailMate Planning Tool</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Adventure Doesn’t Have to Be Expensive.
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Estimate your transport, stay, food, permits, and gear rentals before you leave home. All figures are illustrative planning estimates.
+            </p>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant mr-1">Quick presets:</span>
+            <button type="button" data-preset="student" class="preset-btn px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-label-sm hover:border-primary">Student Solo</button>
+            <button type="button" data-preset="friends" class="preset-btn px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-label-sm hover:border-primary">Weekend Friends (4)</button>
+            <button type="button" data-preset="guided" class="preset-btn px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-label-sm hover:border-primary">Guided First-Timer</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Calculator Workspace -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left: Trip Configuration -->
+          <form id="plannerForm" class="lg:col-span-6 rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Trip Details</h2>
+              <button type="button" id="resetPlannerBtn" class="font-body text-label-sm text-primary hover:underline">Reset Defaults</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Destination</span>
+                <select id="bpDest" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary">
+                  <option value="sandakphu">Sandakphu, West Bengal (Recommended: 6 days)</option>
+                  <option value="singalila">Singalila National Park, West Bengal (Recommended: 4 days)</option>
+                  <option value="goechala">Goechala, Sikkim (Recommended: 10 days)</option>
+                  <option value="dzongri">Dzongri, Sikkim (Recommended: 6 days)</option>
+                  <option value="hampta">Hampta Pass, Himachal Pradesh (Recommended: 5 days)</option>
+                  <option value="triund" selected>Triund, Himachal Pradesh (Recommended: 2–3 days)</option>
+                  <option value="kedarkantha">Kedarkantha, Uttarakhand (Recommended: 5 days)</option>
+                  <option value="valley">Valley of Flowers, Uttarakhand (Recommended: 6 days)</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Number of travellers</span>
+                <input id="bpTravellers" type="number" min="1" max="20" value="2" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary tabular-nums">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Number of days</span>
+                <input id="bpDays" type="number" min="1" max="21" value="3" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary tabular-nums">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Transportation preference</span>
+                <select id="bpTransport" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary">
+                  <option value="bus" selected>State Bus / Shared Jeep</option>
+                  <option value="train">Overnight Train + Local Cab</option>
+                  <option value="private">Private Cab</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Accommodation type</span>
+                <select id="bpStay" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary">
+                  <option value="homestay" selected>Homestay / Tea House</option>
+                  <option value="camp">Shared Camp / Hostel Dorm</option>
+                  <option value="guided">Guided Trek Package</option>
+                </select>
+              </label>
+
+              <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Food budget</span>
+                <select id="bpFood" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary">
+                  <option value="budget" selected>Local Dhabas &amp; Trail Meals (Budget)</option>
+                  <option value="standard">Standard Meals &amp; Trail Snacks</option>
+                  <option value="comfort">Cafes &amp; Extra Rations</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Optional Equipment Rental -->
+            <div class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Optional Local Gear Rentals (per person)</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <label class="flex items-center gap-2 p-3 rounded-md bg-surface border border-outline-variant cursor-pointer">
+                  <input type="checkbox" class="gear-cb rounded border-outline text-primary focus:ring-primary" data-cost="450" checked>
+                  <span class="font-body text-body-sm text-on-surface">Sleeping bag (~₹450)</span>
+                </label>
+                <label class="flex items-center gap-2 p-3 rounded-md bg-surface border border-outline-variant cursor-pointer">
+                  <input type="checkbox" class="gear-cb rounded border-outline text-primary focus:ring-primary" data-cost="250">
+                  <span class="font-body text-body-sm text-on-surface">Trekking poles (~₹250)</span>
+                </label>
+                <label class="flex items-center gap-2 p-3 rounded-md bg-surface border border-outline-variant cursor-pointer">
+                  <input type="checkbox" class="gear-cb rounded border-outline text-primary focus:ring-primary" data-cost="500">
+                  <span class="font-body text-body-sm text-on-surface">Down jacket (~₹500)</span>
+                </label>
+                <label class="flex items-center gap-2 p-3 rounded-md bg-surface border border-outline-variant cursor-pointer">
+                  <input type="checkbox" class="gear-cb rounded border-outline text-primary focus:ring-primary" data-cost="350">
+                  <span class="font-body text-body-sm text-on-surface">Microspikes &amp; gaiters (~₹350)</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change font-body text-label-lg">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">calculate</span>
+              <span data-design-text-token="label-lg">Calculate My Trip Budget</span>
+            </button>
+          </form>
+
+          <!-- Right: Breakdown & Insights -->
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+                <div>
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Illustrative Planning Estimate</span>
+                  <h2 id="bpTitle" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Triund, Himachal Pradesh</h2>
+                </div>
+                <span id="bpMetaBadge" class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-body text-label-sm tabular-nums">2 Travellers • 3 Days</span>
+              </div>
+
+              <!-- Totals -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="rounded-md bg-primary text-on-primary p-gutter-lg flex flex-col gap-1">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-warm-cream">Estimated Total Expenditure</span>
+                  <span id="bpTotal" data-design-text-token="headline-lg" class="font-mono text-headline-lg-mobile md:text-headline-lg text-on-primary tabular-nums">₹9,300</span>
+                </div>
+                <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-1">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Per-Person Expenditure</span>
+                  <span id="bpPerPerson" data-design-text-token="headline-lg" class="font-mono text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums">₹4,650</span>
+                </div>
+              </div>
+
+              <!-- Visual Share Bar -->
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Cost Distribution</span>
+                <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-surface-container" aria-hidden="true">
+                  <div id="barTransport" class="bg-primary h-full" style="width: 35%;"></div>
+                  <div id="barStay" class="bg-secondary h-full" style="width: 28%;"></div>
+                  <div id="barFood" class="bg-primary-container h-full" style="width: 20%;"></div>
+                  <div id="barOther" class="bg-surface-container-high h-full" style="width: 17%;"></div>
+                </div>
+              </div>
+
+              <!-- 6-Category Breakdown -->
+              <dl class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between py-2 border-b border-outline-variant/60">
+                  <dt class="flex items-center gap-2 font-body text-body-md text-on-surface-variant">
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+                    <span>Transportation</span>
+                  </dt>
+                  <dd id="bpCostTransport" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">₹3,200</dd>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-outline-variant/60">
+                  <dt class="flex items-center gap-2 font-body text-body-md text-on-surface-variant">
+                    <span class="w-2.5 h-2.5 rounded-full bg-secondary" aria-hidden="true"></span>
+                    <span>Accommodation</span>
+                  </dt>
+                  <dd id="bpCostStay" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">₹2,700</dd>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-outline-variant/60">
+                  <dt class="flex items-center gap-2 font-body text-body-md text-on-surface-variant">
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+                    <span>Food</span>
+                  </dt>
+                  <dd id="bpCostFood" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">₹1,800</dd>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-outline-variant/60">
+                  <dt class="font-body text-body-md text-on-surface-variant pl-4">Permits &amp; activities</dt>
+                  <dd id="bpCostPermits" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">₹400</dd>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-outline-variant/60">
+                  <dt class="font-body text-body-md text-on-surface-variant pl-4">Equipment</dt>
+                  <dd id="bpCostEquip" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">₹900</dd>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-outline-variant/60">
+                  <dt class="font-body text-body-md text-on-surface-variant pl-4">Miscellaneous</dt>
+                  <dd id="bpCostMisc" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">₹800</dd>
+                </div>
+              </dl>
+
+              <!-- Recommendations -->
+              <div class="rounded-md bg-surface-container p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-primary text-xl mt-0.5" aria-hidden="true">tips_and_updates</span>
+                <div class="flex flex-col gap-1">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Budget-Saving Recommendations</span>
+                  <p id="bpTip" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                    Travelling by overnight state bus and sharing a homestay room keeps per-person expenses low for first-timers.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Next Tool Link -->
+            <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Ready to pack for this trip?</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Check off your essentials so you don&#39;t buy duplicate gear at the trailhead.</p>
+              </div>
+              <a href="../trailmate-checklist/TrailMateChecklist.html" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-md bg-secondary text-on-secondary hover:opacity-90 font-body text-label-lg shrink-0">
+                <span>Open Checklist</span>
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-deep-charcoal text-warm-cream border-t border-outline/30">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-outline/30">
+          <div class="md:col-span-5 flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 19L9.5 7L14 14L17 10L21 19H3Z"></path>
+                </svg>
+              </span>
+              <span class="font-headline text-headline-sm text-on-primary">TrailMate</span>
+            </div>
+            <p class="font-body text-body-md text-earthy-beige max-w-sm">
+              A beginner-friendly outdoor adventure guide, backpacking preparation hub, and destination discovery platform for exploring India&#39;s trails with confidence.
+            </p>
+            <p class="font-body text-label-lg text-secondary pt-1">
+              Explore More. Prepare Better. Travel Smarter.
+            </p>
+          </div>
+
+          <div class="md:col-span-3 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Platform</h3>
+            <a href="../trailmate-home/TrailMateHome.html#explore" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Explore Destinations</a>
+            <a href="../trailmate-home/TrailMateHome.html#start-here" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Trekking Guides</a>
+            <a href="../trailmate-checklist/TrailMateChecklist.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Backpacking Checklist</a>
+            <a href="#planner" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Budget Planner</a>
+            <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Community</a>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Company</h3>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">About Us</a>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Contact</a>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Privacy Policy</a>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Terms and Conditions</a>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Follow</h3>
+            <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Instagram (Soon)</a>
+            <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">YouTube (Soon)</a>
+            <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Journal (Soon)</a>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-sm text-earthy-beige">
+          <p>© 2026 TrailMate. Demonstration build — illustrative data for preview.</p>
+          <p>Ready for Supabase integration (accounts, saved trips, community uploads).</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.hasAttribute('hidden');
+      if (isHidden) {
+        mobileMenu.removeAttribute('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        mobileMenu.setAttribute('hidden', '');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    const DEST_RATES = {
+      sandakphu: { label: 'Sandakphu, West Bengal', permit: 350, transport: 1800, defaultDays: 6 },
+      singalila: { label: 'Singalila National Park, West Bengal', permit: 300, transport: 1600, defaultDays: 4 },
+      goechala: { label: 'Goechala, Sikkim', permit: 1200, transport: 2600, defaultDays: 10 },
+      dzongri: { label: 'Dzongri, Sikkim', permit: 900, transport: 2400, defaultDays: 6 },
+      hampta: { label: 'Hampta Pass, Himachal Pradesh', permit: 400, transport: 1900, defaultDays: 5 },
+      triund: { label: 'Triund, Himachal Pradesh', permit: 200, transport: 1600, defaultDays: 3 },
+      kedarkantha: { label: 'Kedarkantha, Uttarakhand', permit: 450, transport: 1700, defaultDays: 5 },
+      valley: { label: 'Valley of Flowers, Uttarakhand', permit: 600, transport: 2100, defaultDays: 6 }
+    };
+
+    function fmt(n) {
+      return '₹' + Math.round(n).toLocaleString('en-IN');
+    }
+
+    function updateBudget() {
+      const destKey = document.getElementById('bpDest').value;
+      const travellers = Math.max(1, Number(document.getElementById('bpTravellers').value) || 1);
+      const days = Math.max(1, Number(document.getElementById('bpDays').value) || 1);
+      const transport = document.getElementById('bpTransport').value;
+      const stay = document.getElementById('bpStay').value;
+      const food = document.getElementById('bpFood').value;
+
+      const d = DEST_RATES[destKey] || DEST_RATES.triund;
+      const tMult = transport === 'bus' ? 1 : transport === 'train' ? 1.45 : 2.6;
+      const stayRate = stay === 'homestay' ? 450 : stay === 'camp' ? 350 : 1100;
+      const foodRate = food === 'budget' ? 300 : food === 'standard' ? 500 : 800;
+
+      let gearPerPerson = 0;
+      document.querySelectorAll('.gear-cb:checked').forEach((cb) => {
+        gearPerPerson += Number(cb.getAttribute('data-cost')) || 0;
+      });
+      if (stay === 'guided') gearPerPerson = 0;
+
+      const cTransport = d.transport * tMult * travellers;
+      const cStay = stayRate * days * travellers;
+      const cFood = foodRate * days * travellers;
+      const cPermits = d.permit * travellers;
+      const cEquip = gearPerPerson * travellers;
+      const cMisc = 400 * travellers;
+
+      const total = cTransport + cStay + cFood + cPermits + cEquip + cMisc;
+      const perPerson = total / travellers;
+
+      document.getElementById('bpTitle').textContent = d.label;
+      document.getElementById('bpMetaBadge').textContent = `${travellers} ${travellers === 1 ? 'Traveller' : 'Travellers'} • ${days} Days`;
+      document.getElementById('bpTotal').textContent = fmt(total);
+      document.getElementById('bpPerPerson').textContent = fmt(perPerson);
+      document.getElementById('bpCostTransport').textContent = fmt(cTransport);
+      document.getElementById('bpCostStay').textContent = fmt(cStay);
+      document.getElementById('bpCostFood').textContent = fmt(cFood);
+      document.getElementById('bpCostPermits').textContent = fmt(cPermits);
+      document.getElementById('bpCostEquip').textContent = fmt(cEquip);
+      document.getElementById('bpCostMisc').textContent = fmt(cMisc);
+
+      const pctT = Math.round((cTransport / total) * 100);
+      const pctS = Math.round((cStay / total) * 100);
+      const pctF = Math.round((cFood / total) * 100);
+      const pctO = Math.max(0, 100 - pctT - pctS - pctF);
+
+      document.getElementById('barTransport').style.width = `${pctT}%`;
+      document.getElementById('barStay').style.width = `${pctS}%`;
+      document.getElementById('barFood').style.width = `${pctF}%`;
+      document.getElementById('barOther').style.width = `${pctO}%`;
+
+      let tip = 'Travelling by overnight state bus and sharing a homestay room keeps per-person expenses low for first-timers.';
+      if (transport === 'private') {
+        tip = 'Switching from a private cab to state buses or shared jeeps can reduce your transportation share significantly.';
+      } else if (stay === 'guided') {
+        tip = 'Guided packages usually include tents, sleeping bags, and meals—double-check inclusions before renting extra gear.';
+      } else if (travellers >= 3) {
+        tip = 'Splitting local cab transfers and homestay rooms across 3+ travellers brings your per-person cost down.';
+      }
+      document.getElementById('bpTip').textContent = tip;
+    }
+
+    document.getElementById('plannerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      updateBudget();
+    });
+    ['bpDest', 'bpTravellers', 'bpDays', 'bpTransport', 'bpStay', 'bpFood'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', updateBudget);
+    });
+    document.querySelectorAll('.gear-cb').forEach((cb) => cb.addEventListener('change', updateBudget));
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.getAttribute('data-preset');
+        if (p === 'student') {
+          document.getElementById('bpDest').value = 'triund';
+          document.getElementById('bpTravellers').value = 1;
+          document.getElementById('bpDays').value = 2;
+          document.getElementById('bpTransport').value = 'bus';
+          document.getElementById('bpStay').value = 'camp';
+          document.getElementById('bpFood').value = 'budget';
+        } else if (p === 'friends') {
+          document.getElementById('bpDest').value = 'sandakphu';
+          document.getElementById('bpTravellers').value = 4;
+          document.getElementById('bpDays').value = 6;
+          document.getElementById('bpTransport').value = 'train';
+          document.getElementById('bpStay').value = 'homestay';
+          document.getElementById('bpFood').value = 'standard';
+        } else if (p === 'guided') {
+          document.getElementById('bpDest').value = 'kedarkantha';
+          document.getElementById('bpTravellers').value = 2;
+          document.getElementById('bpDays').value = 5;
+          document.getElementById('bpTransport').value = 'bus';
+          document.getElementById('bpStay').value = 'guided';
+          document.getElementById('bpFood').value = 'standard';
+        }
+        updateBudget();
+      });
+    });
+
+    document.getElementById('resetPlannerBtn').addEventListener('click', () => {
+      document.getElementById('bpDest').value = 'triund';
+      document.getElementById('bpTravellers').value = 2;
+      document.getElementById('bpDays').value = 3;
+      document.getElementById('bpTransport').value = 'bus';
+      document.getElementById('bpStay').value = 'homestay';
+      document.getElementById('bpFood').value = 'budget';
+      updateBudget();
+    });
+
+    updateBudget();
+  </script>
+
+
+</body></html>

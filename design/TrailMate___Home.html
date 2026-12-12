@@ -1,0 +1,1450 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrailMate — Your First Adventure Starts Here</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="28db96db5596b8ef===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#244B36',
+        'deep-charcoal': '#202923',
+        'warm-cream': '#F5F3EB',
+        'earthy-beige': '#D9D1BE',
+        'muted-orange': '#D98B52',
+        'primary': '#244B36',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F6750',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D98B52',
+        'on-secondary': '#202923',
+        'secondary-container': '#FFEDE4',
+        'on-secondary-container': '#502500',
+        'background': '#F5F3EB',
+        'on-background': '#202923',
+        'surface': '#F5F3EB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFECE1',
+        'surface-container': '#D9D1BE',
+        'surface-container-high': '#CFC6B0',
+        'on-surface': '#202923',
+        'on-surface-variant': '#414943',
+        'outline': '#717973',
+        'outline-variant': '#C9C1AE',
+        'inverse-surface': '#202923',
+        'inverse-on-surface': '#F5F3EB',
+        'success': '#244B36',
+        'on-success': '#FFFFFF',
+        'warning': '#8E4E1A',
+        'on-warning': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 1. STICKY NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-surface/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+        <a href="#home" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-primary text-on-primary">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 19L9.5 7L14 14L17 10L21 19H3Z"></path>
+              <path d="M9.5 7L11.5 10.5"></path>
+            </svg>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface leading-none">TrailMate</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">First-Time Trail Guide</span>
+          </span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#home" class="font-body text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change font-medium">Home</a>
+          <a href="#explore" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Explore</a>
+          <a href="#start-here" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Trekking &amp; Camping</a>
+          <a href="#checklist" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Backpacking Checklist</a>
+          <a href="#budget" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Budget Planner</a>
+          <a href="#community" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Community</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary -->
+          <a href="#explore" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Start Exploring</span>
+          </a>
+
+          <!-- Mobile menu button -->
+          <button id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-low text-on-surface hover:bg-surface-container">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div id="mobileMenu" hidden class="lg:hidden border-t border-outline-variant bg-surface px-gutter-md py-gutter-md">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-sm">
+          <a href="#home" class="py-2 font-body text-label-lg text-on-surface font-medium">Home</a>
+          <a href="#explore" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Explore</a>
+          <a href="#start-here" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Trekking &amp; Camping</a>
+          <a href="#checklist" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Backpacking Checklist</a>
+          <a href="#budget" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Budget Planner</a>
+          <a href="#community" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Community</a>
+          <a href="#explore" class="mt-2 inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-md bg-primary text-on-primary font-body text-label-lg font-medium">Start Exploring</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 2. HERO SECTION -->
+      <section id="home" class="relative overflow-hidden bg-deep-charcoal">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBY3Hn53hqB-L5WAUDpO4DPWIlCONixvxFbtZ81lWkr6E9fgxBqvL38FT5HZ9L0awzrb3RDflqzYxttEfROnakeUgowbty1Pxxv0Nzw8KqDVgFJ4N2vlaJUy_bNsvepfi5_7pedchvXibAFVf_aeYQrKBUjD_pHhcwXhbnQUhCw0uPDHg0bK0YPXZgaWVh-wvkHUVR6NWE_1Ygz-xuTrEMxJDxjrYGuri-UECOErtDaA7haAy8r8JyIinMux_E" alt="A solo backpacker walking along a sunlit Himalayan mountain ridge trail" class="absolute inset-0 w-full h-full object-cover object-center" data-stitch-original-src="277c666c666707fd===../../images/hero_himalaya_trail.jpg">
+        <div class="absolute inset-0 bg-deep-charcoal/60" aria-hidden="true"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-20 md:py-28 flex flex-col items-start gap-gutter-lg">
+          <div class="max-w-3xl flex flex-col gap-gutter-md">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-on-primary text-balance">
+              Your First Adventure Starts Here.
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-warm-cream max-w-2xl text-pretty">
+              Discover incredible places, prepare your backpack, plan your budget, and learn from people who have already been there. Everything you need to travel confidently, in one place.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <a href="#explore" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-cream transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Explore Destinations</span>
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+            </a>
+
+            <a href="#start-here" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-secondary text-on-secondary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-cream transition-opacity duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Plan Your First Trek</span>
+            </a>
+          </div>
+
+          <!-- Destination Search Bar -->
+          <form id="heroSearchForm" class="w-full max-w-3xl mt-2 bg-surface-container-lowest rounded-lg p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 border border-outline-variant">
+            <label for="heroSearchInput" class="sr-only">Search destinations, states, trekking or camping locations</label>
+            <div class="relative flex-1 flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-on-surface-variant">search</span>
+              <input id="heroSearchInput" type="search" placeholder="Where do you want your next adventure to begin?" class="w-full pl-10 pr-gutter-md py-3 rounded-md bg-transparent border-0 text-on-surface placeholder:text-on-surface-variant focus:ring-0 font-body text-body-md">
+            </div>
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-md bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change font-body text-label-lg">
+              <span data-design-text-token="label-lg">Search Trails</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Trust Statement Bar -->
+      <div class="bg-surface-container-low border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-4 flex flex-wrap items-center justify-between gap-gutter-md">
+          <p data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-xl" aria-hidden="true">verified</span>
+            <span>Built for beginners. Inspired by explorers. Powered by real experiences.</span>
+          </p>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            West Bengal • Sikkim • Himachal Pradesh • Uttarakhand
+          </span>
+        </div>
+      </div>
+
+      <!-- 3. EXPLORE DESTINATIONS -->
+      <section id="explore" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-section">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Find Your Next Adventure.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              From peaceful mountain villages to challenging Himalayan trails, discover places worth exploring.
+            </p>
+          </div>
+          <button id="viewAllBtn" type="button" class="self-start md:self-auto inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-md bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change font-body text-label-lg">
+            <span data-design-text-token="label-lg">View All Destinations</span>
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">grid_view</span>
+          </button>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="bg-surface-container-low rounded-lg p-gutter-md md:p-gutter-lg border border-outline-variant mb-gutter-xl flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">State</span>
+              <select id="filterState" class="rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-sm py-2 px-3 focus:border-primary focus:ring-primary">
+                <option value="all">All States</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Sikkim">Sikkim</option>
+                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                <option value="Uttarakhand">Uttarakhand</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Difficulty</span>
+              <select id="filterDifficulty" class="rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-sm py-2 px-3 focus:border-primary focus:ring-primary">
+                <option value="all">All Levels</option>
+                <option value="Easy">Easy (First-Timers)</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Challenging">Challenging</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Budget (Illustrative)</span>
+              <select id="filterBudget" class="rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-sm py-2 px-3 focus:border-primary focus:ring-primary">
+                <option value="all">Any Budget</option>
+                <option value="low">Under ₹8,000</option>
+                <option value="mid">₹8,000 – ₹15,000</option>
+                <option value="high">₹15,000+</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Duration</span>
+              <select id="filterDuration" class="rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-sm py-2 px-3 focus:border-primary focus:ring-primary">
+                <option value="all">Any Duration</option>
+                <option value="short">2 – 4 Days</option>
+                <option value="medium">5 – 7 Days</option>
+                <option value="long">8+ Days</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Best Season</span>
+              <select id="filterSeason" class="rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-sm py-2 px-3 focus:border-primary focus:ring-primary">
+                <option value="all">All Seasons</option>
+                <option value="Spring">Spring</option>
+                <option value="Summer">Summer</option>
+                <option value="Autumn">Autumn</option>
+                <option value="Winter">Winter</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-2 border-t border-outline-variant">
+            <p id="destinationCountText" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              Showing 8 featured trails • Starting budgets are illustrative estimates
+            </p>
+            <button id="resetFiltersBtn" type="button" class="font-body text-label-sm text-primary hover:underline">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Destinations Grid -->
+        <div id="destinationsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <!-- Populated dynamically by script for filtering & search -->
+        </div>
+
+        <div id="noDestinationsState" hidden class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-xl text-center">
+          <span class="material-symbols-outlined text-4xl text-on-surface-variant mb-2" aria-hidden="true">hiking</span>
+          <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mb-1">No matching trails found</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mb-4">Try clearing a filter or searching by state name like Sikkim or Uttarakhand.</p>
+          <button id="emptyResetBtn" type="button" class="px-gutter-lg py-2.5 rounded-md bg-primary text-on-primary font-body text-label-lg">Show All Destinations</button>
+        </div>
+      </section>
+
+      <!-- 4. PLAN YOUR FIRST ADVENTURE -->
+      <section id="start-here" class="bg-surface-container-low border-y border-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm mb-gutter-xl">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Never Been Trekking Before? Start Here.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Everything you need to know before stepping onto your first trail.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+            <!-- CARD 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-hover ease-card-hover hover:-translate-y-1">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">map</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Choose Your Destination</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                    Discover beginner-friendly trekking routes and understand their difficulty, duration, and requirements.
+                  </p>
+                </div>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant">
+                <a href="#explore" class="inline-flex items-center gap-gutter-xs font-body text-label-lg text-primary hover:underline">
+                  <span data-design-text-token="label-lg">Browse Beginner Trails</span>
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- CARD 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-hover ease-card-hover hover:-translate-y-1">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="w-12 h-12 rounded-md bg-secondary text-on-secondary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">backpack</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Know What to Carry</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                    Explore essential trekking equipment, clothing, camping gear, and personal essentials.
+                  </p>
+                </div>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant">
+                <a href="#checklist" class="inline-flex items-center gap-gutter-xs font-body text-label-lg text-primary hover:underline">
+                  <span data-design-text-token="label-lg">Open Packing Guide</span>
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- CARD 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-hover ease-card-hover hover:-translate-y-1">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">account_balance_wallet</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Plan Your Budget</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                    Estimate transportation, food, accommodation, permits, and equipment expenses.
+                  </p>
+                </div>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant">
+                <a href="#budget" class="inline-flex items-center gap-gutter-xs font-body text-label-lg text-primary hover:underline">
+                  <span data-design-text-token="label-lg">Estimate Trip Cost</span>
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- CARD 4 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-hover ease-card-hover hover:-translate-y-1">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="w-12 h-12 rounded-md bg-secondary text-on-secondary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">health_and_safety</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Learn Before You Go</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                    Understand mountain safety, weather conditions, navigation, and responsible trekking.
+                  </p>
+                </div>
+              </div>
+              <footer class="pt-gutter-sm border-t border-outline-variant">
+                <a href="#seasons" class="inline-flex items-center gap-gutter-xs font-body text-label-lg text-primary hover:underline">
+                  <span data-design-text-token="label-lg">Read Safety &amp; Seasons</span>
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. BACKPACKING CHECKLIST PREVIEW -->
+      <section id="checklist" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <!-- Left Column: Intro + Progress -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                Pack Smart. Travel Light.
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+                Never forget an essential item before your next adventure.
+              </p>
+            </div>
+
+            <!-- Live Readiness Card -->
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span id="checklistCountLabel" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">12/20 Items Packed</span>
+                <span id="checklistRemainingLabel" data-design-text-token="label-sm" class="font-body text-label-sm px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container tabular-nums">8 Still Missing</span>
+              </div>
+
+              <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" id="checklistProgressBarWrap">
+                <div id="checklistProgressBar" class="h-full bg-primary rounded-full transition-all duration-state-change" style="width: 60%;"></div>
+              </div>
+
+              <p id="checklistStatusText" data-design-text-token="title-md" class="font-body text-title-md text-primary tabular-nums">
+                60% Ready for Your Adventure!
+              </p>
+
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Tick items as you pack. Custom trip lists and cloud progress saving will be supported in future updates.
+              </p>
+
+              <div class="pt-gutter-xs flex flex-wrap items-center gap-gutter-sm">
+                <button id="openFullChecklistBtn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">checklist</span>
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg">Open Full Checklist</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Categories + Interactive Items -->
+          <div class="lg:col-span-7 rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div id="checklistCategories" class="flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="Checklist categories">
+              <!-- Populated via JS -->
+            </div>
+
+            <ul id="checklistItems" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <!-- Populated via JS -->
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. BUDGET PLANNER PREVIEW -->
+      <section id="budget" class="bg-surface-container-low border-y border-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm mb-gutter-xl">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Adventure Doesn’t Have to Be Expensive.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Plan your journey according to your budget, not the other way around.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <!-- Inputs -->
+            <form id="budgetForm" class="lg:col-span-6 rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Destination</span>
+                <select id="budgetDest" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary">
+                  <option value="sandakphu">Sandakphu, West Bengal</option>
+                  <option value="singalila">Singalila National Park, West Bengal</option>
+                  <option value="goechala">Goechala, Sikkim</option>
+                  <option value="dzongri">Dzongri, Sikkim</option>
+                  <option value="hampta">Hampta Pass, Himachal Pradesh</option>
+                  <option value="triund" selected>Triund, Himachal Pradesh</option>
+                  <option value="kedarkantha">Kedarkantha, Uttarakhand</option>
+                  <option value="valley">Valley of Flowers, Uttarakhand</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Number of travellers</span>
+                <input id="budgetTravellers" type="number" min="1" max="20" value="2" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary tabular-nums">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Number of days</span>
+                <input id="budgetDays" type="number" min="1" max="21" value="4" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary tabular-nums">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Transportation</span>
+                <select id="budgetTransport" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary">
+                  <option value="bus" selected>Bus / Shared Jeep</option>
+                  <option value="train">Train + Local Cab</option>
+                  <option value="private">Private Cab</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Accommodation type</span>
+                <select id="budgetStay" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary">
+                  <option value="homestay" selected>Homestay / Tea House</option>
+                  <option value="camp">Shared Camp / Dorm</option>
+                  <option value="guided">Guided Trek Package</option>
+                </select>
+              </label>
+
+              <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Food budget</span>
+                <select id="budgetFood" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-md py-2.5 px-3 focus:border-primary focus:ring-primary">
+                  <option value="budget" selected>Local Dhabas &amp; Trail Meals (Budget)</option>
+                  <option value="standard">Standard Meals &amp; Snacks</option>
+                  <option value="comfort">Comfort Cafes &amp; Extra Rations</option>
+                </select>
+              </label>
+
+              <div class="sm:col-span-2 pt-2">
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change font-body text-label-lg">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">calculate</span>
+                  <span data-design-text-token="label-lg">Calculate My Trip Budget</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Output Breakdown -->
+            <div class="lg:col-span-6 rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+                <div>
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Illustrative Planning Estimate</span>
+                  <h3 id="budgetResultTitle" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Triund, Himachal Pradesh • 4 Days</h3>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-body text-label-sm">Sample Calculator</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <div class="rounded-md bg-surface-container-low p-gutter-md">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant block">Estimated Total</span>
+                  <span id="budgetTotalOut" data-design-text-token="headline-md" class="font-mono text-headline-md text-primary tabular-nums">₹11,400</span>
+                </div>
+                <div class="rounded-md bg-surface-container-low p-gutter-md">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant block">Per-Person Estimate</span>
+                  <span id="budgetPerPersonOut" data-design-text-token="headline-md" class="font-mono text-headline-md text-on-surface tabular-nums">₹5,700</span>
+                </div>
+              </div>
+
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-gutter-lg gap-y-gutter-sm text-body-sm">
+                <div class="flex items-center justify-between py-1.5 border-b border-outline-variant/60">
+                  <dt class="text-on-surface-variant">Transportation</dt>
+                  <dd id="costTransport" class="font-mono text-on-surface tabular-nums">₹3,200</dd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-outline-variant/60">
+                  <dt class="text-on-surface-variant">Accommodation</dt>
+                  <dd id="costStay" class="font-mono text-on-surface tabular-nums">₹3,600</dd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-outline-variant/60">
+                  <dt class="text-on-surface-variant">Food</dt>
+                  <dd id="costFood" class="font-mono text-on-surface tabular-nums">₹2,400</dd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-outline-variant/60">
+                  <dt class="text-on-surface-variant">Permits &amp; activities</dt>
+                  <dd id="costPermits" class="font-mono text-on-surface tabular-nums">₹400</dd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-outline-variant/60">
+                  <dt class="text-on-surface-variant">Equipment rental</dt>
+                  <dd id="costEquipment" class="font-mono text-on-surface tabular-nums">₹1,000</dd>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-outline-variant/60">
+                  <dt class="text-on-surface-variant">Miscellaneous buffer</dt>
+                  <dd id="costMisc" class="font-mono text-on-surface tabular-nums">₹800</dd>
+                </div>
+              </dl>
+
+              <div class="rounded-md bg-surface-container p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-primary text-xl mt-0.5" aria-hidden="true">tips_and_updates</span>
+                <p id="budgetTipOut" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  <strong>Budget-saving tip:</strong> Taking overnight state buses and renting sleeping bags locally at McLeod Ganj keeps first-time costs low.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. REAL TRAVELLER EXPERIENCES -->
+      <section id="community" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-section">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-3 py-1 rounded-full bg-surface-container text-on-surface font-body text-label-sm">Sample Stories (Demonstration Data)</span>
+            </div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Real Journeys. Real Experiences.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Get insights from people who have actually explored these places.
+            </p>
+          </div>
+          <a href="#share" class="self-start md:self-auto inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-md bg-secondary text-on-secondary hover:opacity-90 transition-opacity font-body text-label-lg">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">rate_review</span>
+            <span data-design-text-token="label-lg">Share Your Experience</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Testimonial 1 -->
+          <article class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col justify-between">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCx3VTsMYOwCMJTJK1K48BZsx8fa_gyIHxt-R4FFUQRH3y-5HBBNfqcPRv8yje8VRjdj-KgQ70rtplyOZL3G0u-AWKpfUZgzOHErz7m-dX-zcH2NFrO3M2Yk1a8TliCL6A2XEmkwN1w8XulPVG1-TuiV3lqu79Xwhb8OYN6i0cDOxqnUuKtwuMZ11eLB4wIMPqZPyiL_5nN4oV6lJeO8Gt09ztm4bIVo_HHDezhQZboiRqlpy94" alt="Sunset over Triund ridge campsite" class="w-full h-48 object-cover" data-stitch-original-src="c134d28b04846393===../../images/dest_triund.jpg">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">@aarav_trails (Sample)</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Triund, Himachal Pradesh • Oct 2025</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1 font-mono text-label-sm text-primary">
+                    <span class="material-symbols-outlined text-base" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    <span>4.8</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  “I completed my first Himalayan trek last October. The experience was incredible, but I underestimated how cold it would get at night. Carrying an additional thermal layer would have helped.”
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg py-gutter-md border-t border-outline-variant flex items-center justify-between">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">Approx. ₹5,800 (Sample)</span>
+              <a href="#community" class="font-body text-label-lg text-primary hover:underline">Read More</a>
+            </footer>
+          </article>
+
+          <!-- Testimonial 2 -->
+          <article class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col justify-between">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNzWaXhiRNr63wbHlbS2GJsL8Dx51WomTlv0KPgChpB9LFT0UMWlJOFWLmL5gN9pBslq5nSUbUmZsbD5g6O862izi6CJyJur71kSbQ2IMHwKUISE2jVW9NGwAWs9Wxe_JuuAAvD1trKrLNuoFoEOUU_tZTzWOSsBib2BW_ni9Hkf58JbbbdrzURfA-8FYLlHbo3zkWYKAIW1hmAnXeB7d_x4OHU0iZwPT6NxlsPqNGe0iM5RWRVOIJ_w" alt="Morning clouds below Sandakphu ridge" class="w-full h-48 object-cover" data-stitch-original-src="c8953f13da060c53===../../images/dest_sandakphu.jpg">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">@meera_walks (Sample)</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sandakphu, West Bengal • Nov 2025</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1 font-mono text-label-sm text-primary">
+                    <span class="material-symbols-outlined text-base" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    <span>4.9</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  “Staying in village homestays along the Singalila ridge meant I didn’t need to carry heavy camping gear. Starting early each morning gave us crystal-clear Kanchenjunga views.”
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg py-gutter-md border-t border-outline-variant flex items-center justify-between">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">Approx. ₹8,500 (Sample)</span>
+              <a href="#community" class="font-body text-label-lg text-primary hover:underline">Read More</a>
+            </footer>
+          </article>
+
+          <!-- Testimonial 3 -->
+          <article class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col justify-between">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBokflA5AC57IEe7nn0wYLEtHZzl7eeeyUpUgjgpRBSAhnrg1TDAc2ePPoT6KS3szPGMl_VbcqNXQ8pPSuAGKTI0gnzL1uNoMEuTADpEOA0or-n5tbqEFPL3ZDBvAbqp-G4xICoeflDk7cFvFSlpVggzTJkITnzzZ66yOfYln_rAIdp4-iykNOoM076b_sWsYnkXsxCw8arn_64YW1C_Jy520_lDxNA3CCJPI42Z3_Fp3tjnhNRKuf4swQ" alt="Snowy pine trail at Kedarkantha" class="w-full h-48 object-cover" data-stitch-original-src="6fc1ccbb76eaf55f===../../images/dest_kedarkantha.jpg">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">@rohan_solo (Sample)</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kedarkantha, Uttarakhand • Jan 2026</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1 font-mono text-label-sm text-primary">
+                    <span class="material-symbols-outlined text-base" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    <span>4.7</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  “Renting microspikes and gaiters in Sankri saved me a lot of money as a student. Breaking in my trekking shoes two weeks before the trip prevented any blisters.”
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg py-gutter-md border-t border-outline-variant flex items-center justify-between">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">Approx. ₹7,900 (Sample)</span>
+              <a href="#community" class="font-body text-label-lg text-primary hover:underline">Read More</a>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- 8. TRAVELLER PHOTOGRAPHY GALLERY -->
+      <section class="bg-surface-container-low border-y border-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl">
+            <div class="max-w-2xl flex flex-col gap-gutter-sm">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                See the World Through Their Eyes.
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+                Moments captured on forest trails, high-altitude lakes, village paths, and ridge campsites.
+              </p>
+            </div>
+            <a href="#share" class="self-start md:self-auto inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-container transition-colors font-body text-label-lg">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">add_a_photo</span>
+              <span data-design-text-token="label-lg">Share Your Adventure</span>
+            </a>
+          </div>
+
+          <!-- Masonry Layout -->
+          <div class="columns-1 sm:columns-2 lg:columns-3 gap-gutter-md space-y-gutter-md">
+            <figure class="break-inside-avoid rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOOdW0smuUnE5mF27AZcIEF6tXpu2CFbsyuEIxs9hbdPApzuzz0KnIfbaVSdlqrYQmjwOxE4m2IbucUn_YIOrMOiZpD3X9TrFiYcNK3tl9vhTUaR6r3W0Dj2N5nTM915buDCeTJgFUUWgw44DVHPuIgdyoTSBKcuBSlvwjrZFT44a3_WA_SUxoIuHhTyxB858iT3974a6JFsDIwdHORitwRdIO10Usn80oS46cCPUNGOwik8Sfkx5vXrzr" alt="Tent pitched beside a Himalayan alpine lake at twilight" class="w-full object-cover" data-stitch-original-src="a502c8cf444e9dbb===../../images/gallery_campsite.jpg">
+              <figcaption class="p-gutter-md flex flex-col gap-1">
+                <div class="flex items-center justify-between text-label-sm text-on-surface-variant">
+                  <span>@kiran_frames</span>
+                  <span>Sikkim • Lakes &amp; Campsites</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface">Still water and lantern light after a six-hour climb.</p>
+              </figcaption>
+            </figure>
+
+            <figure class="break-inside-avoid rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5qlldAwbJIrXAbtdgkbC5JysxfgJKjavsgnfj9rzsFS1k1Ib1j_Ir2Ab1vxs1JP0-PNc2K4d1mJYA4D27P_7V1zw7ltGhpRlEHQtVKiSC1BY0M3KfSnspqULv5tu88it8kBnxnjt9Loa_pnrgMZV5lDaCcTK4qrr7IjpwFgZggMCoMDi5n7PPBllWfua9pq6j7iOf7A8QLJsM17EZc1mwalS5K9q5Dsu2ADv9yM-oR-b9myfjru2t" alt="Misty rhododendron forest trail in Singalila National Park" class="w-full object-cover" data-stitch-original-src="ce7008eaad05bbe3===../../images/dest_singalila.jpg">
+              <figcaption class="p-gutter-md flex flex-col gap-1">
+                <div class="flex items-center justify-between text-label-sm text-on-surface-variant">
+                  <span>@tania_b</span>
+                  <span>West Bengal • Forest Trails</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface text-balance">Morning mist drifting through Singalila&#39;s moss-covered oaks.</p>
+              </figcaption>
+            </figure>
+
+            <figure class="break-inside-avoid rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBcRg_7EsudDA2aF3VE0PPXt_Dqb2N9B8Un2rzygsWFRmNH5B-0jXRZYEm7WTqHvNOIDdf8g2e9BfZfJimC8nMdZhCw2CZLf5C5tK6ytOS8xXIegyBGDOlIs0jt0WC8ItUzJ1SWqaKyAjB4llIvNMByXJz1oIyn6vZwHECiJXNZ5MNl8bnDRcpKPN7_24_tayma27waBBC6EWQ9kGjRxyL3MxCywjmbc0QLXasd_tewRjV3FbK0zF6xs_8" alt="Stone and timber mountain village in terraced Himalayan hills" class="w-full object-cover" data-stitch-original-src="19388255429723b3===../../images/gallery_village.jpg">
+              <figcaption class="p-gutter-md flex flex-col gap-1">
+                <div class="flex items-center justify-between text-label-sm text-on-surface-variant">
+                  <span>@dev_wanders</span>
+                  <span>Uttarakhand • Local Villages</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface">Warm tea and quiet stone lanes before the trailhead.</p>
+              </figcaption>
+            </figure>
+
+            <figure class="break-inside-avoid rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDVWKt1faGQ9t4e8wlZsgZ9FusS5vyfkjpqjCWZUj8t8fffq0w2gjdNoqNoKbBwMvFvgYK8-ylwCHmdwPeBWZKUq_87_ucnhPZbvhjysQBlc9EH88qUdtwRiXQpSewvq59aqCf7B4m-Bp0o-tVXQvlB7xugG9X8S6GexDMEjPLLDcgyv-iWOe29KIbZMYVZCCJbCPcOqcV7dzS4a6vqBfByVXMAEdfHcWtL3_f1D9wWxfj5ta_iBB2i" alt="Prayer flags at Goechala mountain pass" class="w-full object-cover" data-stitch-original-src="a50812ebc8cfe068===../../images/dest_goechala.jpg">
+              <figcaption class="p-gutter-md flex flex-col gap-1">
+                <div class="flex items-center justify-between text-label-sm text-on-surface-variant">
+                  <span>@neha_peaks</span>
+                  <span>Sikkim • Mountains</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface">First light hitting the ridge above Goechala.</p>
+              </figcaption>
+            </figure>
+
+            <figure class="break-inside-avoid rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBGUtWfFhqKNJSeKrNLvQu4i9OLdqxXofPkkK0Lo3iZy722TQknaYNKovEykQKDCsDp5Hzy3Gz2RDSwgaChDFb2jzDF0ZpJVZGgaRr-Qj2QwpAf89zqrBExGf1Aj8ngzNCvTQsztHFsh_1TIys2Cfj7AxiV2wSmj0N0b11OK9OooftsfpjEwAxC7-ndFeY5FXm3jY7Kio8BcSjsSlRVv1g0Lfz7kqg47RSh5oR9sJVa3q_vLMkPSMsspFVmP0LM" alt="Alpine wildflowers in Valley of Flowers" class="w-full object-cover" data-stitch-original-src="6e42032d1c5d963f===../../images/dest_valley_flowers.jpg">
+              <figcaption class="p-gutter-md flex flex-col gap-1">
+                <div class="flex items-center justify-between text-label-sm text-on-surface-variant">
+                  <span>@arjun_lens</span>
+                  <span>Uttarakhand • Alpine Meadows</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface">Wildflowers carpeting the valley floor in late July.</p>
+              </figcaption>
+            </figure>
+
+            <figure class="break-inside-avoid rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOP_eUJMY8rwQXRK80NOW8wN1vxP0CflqC9AaA8KgcAEZ3HoP87j9zC8c4ACx1g6kNapT3dAHq4_rNGsIK6PyoK87MWkqKrOQDPWIbzGpyD815C6zlSHjPJl3tZD0ZxapdJp08dicfVzbDg6eLn0mqjcSeNAp57Jt3S8i5a9YonBnYOpkVRTWsS_n3IteUB9Gk4Jc0zCFdEMo7zF-RA-TxNoCwp8PiVfkodLN_zs4SOBdy63v6" alt="Green valley and glacial stream at Hampta Pass" class="w-full object-cover" data-stitch-original-src="893fc837a8140d13===../../images/dest_hampta.jpg">
+              <figcaption class="p-gutter-md flex flex-col gap-1">
+                <div class="flex items-center justify-between text-label-sm text-on-surface-variant">
+                  <span>@sara_on_trail</span>
+                  <span>Himachal Pradesh • Trekking</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface">Crossing the glacial stream below Hampta Pass.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. SEASONAL TRAVEL INSIGHTS -->
+      <section id="seasons" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-section">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Every Destination Has Its Perfect Season.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Timing shapes trail safety, visibility, and comfort. Pick a travel month or season to see where conditions align.
+            </p>
+          </div>
+        </div>
+
+        <!-- Month Selector -->
+        <div class="mb-gutter-xl flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Explore by preferred travel month:</span>
+          <div id="monthPills" class="flex flex-wrap items-center gap-gutter-xs">
+            <!-- Populated via JS -->
+          </div>
+          <p id="monthRecommendation" data-design-text-token="body-md" class="font-body text-body-md text-primary pt-1">
+            <!-- Populated via JS -->
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <article class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
+              </span>
+              <span class="font-mono text-label-sm text-on-surface-variant">Mar – May</span>
+            </div>
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Spring</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Flowers, greenery, and pleasant trekking conditions across rhododendron ridges like Sandakphu and Dzongri.
+            </p>
+          </article>
+
+          <article class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">wb_sunny</span>
+              </span>
+              <span class="font-mono text-label-sm text-on-surface-variant">May – Jun</span>
+            </div>
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Summer</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Mountain escapes and high-altitude adventures as snow melts along passes like Hampta Pass and Triund.
+            </p>
+          </article>
+
+          <article class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-md bg-surface-container text-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">rainy</span>
+              </span>
+              <span class="font-mono text-label-sm text-warning">Jul – Sep</span>
+            </div>
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Monsoon</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Rain-soaked landscapes with additional trail and landslide risks. Only select sheltered valleys like Valley of Flowers are suited.
+            </p>
+          </article>
+
+          <article class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">ac_unit</span>
+              </span>
+              <span class="font-mono text-label-sm text-on-surface-variant">Dec – Feb</span>
+            </div>
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Winter</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Snow-covered destinations and winter trekking opportunities such as Kedarkantha with proper cold-weather layers.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 10. FINAL CALL TO ACTION -->
+      <section class="relative overflow-hidden bg-deep-charcoal">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAgg5vOCrSah4inVmFAeyh8ZtyHpuk4_J0ej1fx_6rtqwAh-r1GlELViqrJhSwnAlosjj5bHv2mEzhyZPym7vLS3xJd_RpBYGB6uBE3tgjkpXNr_gH2bhJjoLYyU7WpcSpPlQcDAWS9ENEeLEPUQcRf4cfFZg-3YlVKxELgr3VcKFbuu-Uz4y3JDSumTnJbEOYF1IQ1rYGcUZU5HS6s3YvjLDDfZdhr8FE3Z8P1clyRgUtX1c5GXCyMSjRq3ZLJ" alt="Layered Himalayan mountain ridges at dusk" class="absolute inset-0 w-full h-full object-cover" data-stitch-original-src="4a92b46284fd06a0===../../images/cta_mountains_sunset.jpg">
+        <div class="absolute inset-0 bg-deep-charcoal/65" aria-hidden="true"></div>
+        <div class="relative z-10 max-w-4xl mx-auto px-gutter-md md:px-gutter-xl py-20 md:py-24 text-center flex flex-col items-center gap-gutter-md">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-primary text-balance">
+            The Mountains Are Calling. Are You Ready?
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-warm-cream max-w-2xl text-pretty">
+            Your first trek, your first backpacking journey, or your next great adventure begins with a little preparation.
+          </p>
+          <a href="#explore" class="mt-2 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-md bg-secondary text-on-secondary hover:opacity-90 transition-opacity font-body text-label-lg">
+            <span data-design-text-token="label-lg">Start Exploring with TrailMate</span>
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">explore</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 11. FOOTER -->
+    <footer class="bg-deep-charcoal text-warm-cream border-t border-outline/30">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-outline/30">
+          <div class="md:col-span-5 flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 19L9.5 7L14 14L17 10L21 19H3Z"></path>
+                </svg>
+              </span>
+              <span class="font-headline text-headline-sm text-on-primary">TrailMate</span>
+            </div>
+            <p class="font-body text-body-md text-earthy-beige max-w-sm">
+              A beginner-friendly outdoor adventure guide, backpacking preparation hub, and destination discovery platform for exploring India&#39;s trails with confidence.
+            </p>
+            <p class="font-body text-label-lg text-secondary pt-1">
+              Explore More. Prepare Better. Travel Smarter.
+            </p>
+          </div>
+
+          <div class="md:col-span-3 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Platform</h3>
+            <a href="#explore" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Explore Destinations</a>
+            <a href="#start-here" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Trekking Guides</a>
+            <a href="#checklist" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Backpacking Checklist</a>
+            <a href="#budget" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Budget Planner</a>
+            <a href="#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Community</a>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Company</h3>
+            <a href="#home" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">About Us</a>
+            <a href="#home" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Contact</a>
+            <a href="#home" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Privacy Policy</a>
+            <a href="#home" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Terms and Conditions</a>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Follow</h3>
+            <a href="#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Instagram (Soon)</a>
+            <a href="#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">YouTube (Soon)</a>
+            <a href="#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Journal (Soon)</a>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-sm text-earthy-beige">
+          <p>© 2026 TrailMate. Demonstration build — illustrative data for preview.</p>
+          <p>Ready for Supabase integration (accounts, saved trips, community uploads).</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script data-stitch-original-script="c8953f13da060c53===../../images/dest_sandakphu.jpg|||ce7008eaad05bbe3===../../images/dest_singalila.jpg|||a50812ebc8cfe068===../../images/dest_goechala.jpg|||0c8ab53f4cf13f5c===../../images/dest_dzongri.jpg|||893fc837a8140d13===../../images/dest_hampta.jpg|||c134d28b04846393===../../images/dest_triund.jpg|||6fc1ccbb76eaf55f===../../images/dest_kedarkantha.jpg|||6e42032d1c5d963f===../../images/dest_valley_flowers.jpg">
+    // Modular TrailMate Data Layer (structured for future Supabase integration)
+    const DESTINATIONS = [
+      {
+        id: 'sandakphu',
+        name: 'Sandakphu',
+        state: 'West Bengal',
+        season: ['Spring', 'Autumn'],
+        seasonLabel: 'Mar–May, Oct–Dec',
+        difficulty: 'Moderate',
+        durationDays: 6,
+        durationLabel: '6 Days',
+        budgetValue: 9500,
+        budgetLabel: 'From ~₹9,500*',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDNzWaXhiRNr63wbHlbS2GJsL8Dx51WomTlv0KPgChpB9LFT0UMWlJOFWLmL5gN9pBslq5nSUbUmZsbD5g6O862izi6CJyJur71kSbQ2IMHwKUISE2jVW9NGwAWs9Wxe_JuuAAvD1trKrLNuoFoEOUU_tZTzWOSsBib2BW_ni9Hkf58JbbbdrzURfA-8FYLlHbo3zkWYKAIW1hmAnXeB7d_x4OHU0iZwPT6NxlsPqNGe0iM5RWRVOIJ_w',
+        alt: 'Sandakphu ridge at sunrise overlooking Kanchenjunga peaks',
+        tags: ['teahouse', 'ridge', 'kanchenjunga', 'beginner-friendly']
+      },
+      {
+        id: 'singalila',
+        name: 'Singalila National Park',
+        state: 'West Bengal',
+        season: ['Spring', 'Autumn'],
+        seasonLabel: 'Mar–May, Oct–Nov',
+        difficulty: 'Easy',
+        durationDays: 4,
+        durationLabel: '3–4 Days',
+        budgetValue: 7200,
+        budgetLabel: 'From ~₹7,200*',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrD5qlldAwbJIrXAbtdgkbC5JysxfgJKjavsgnfj9rzsFS1k1Ib1j_Ir2Ab1vxs1JP0-PNc2K4d1mJYA4D27P_7V1zw7ltGhpRlEHQtVKiSC1BY0M3KfSnspqULv5tu88it8kBnxnjt9Loa_pnrgMZV5lDaCcTK4qrr7IjpwFgZggMCoMDi5n7PPBllWfua9pq6j7iOf7A8QLJsM17EZc1mwalS5K9q5Dsu2ADv9yM-oR-b9myfjru2t',
+        alt: 'Misty rhododendron forest trail in Singalila National Park',
+        tags: ['forest', 'wildlife', 'camping', 'beginner']
+      },
+      {
+        id: 'goechala',
+        name: 'Goechala',
+        state: 'Sikkim',
+        season: ['Spring', 'Autumn'],
+        seasonLabel: 'Apr–May, Oct–Nov',
+        difficulty: 'Challenging',
+        durationDays: 10,
+        durationLabel: '9–10 Days',
+        budgetValue: 18500,
+        budgetLabel: 'From ~₹18,500*',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDVWKt1faGQ9t4e8wlZsgZ9FusS5vyfkjpqjCWZUj8t8fffq0w2gjdNoqNoKbBwMvFvgYK8-ylwCHmdwPeBWZKUq_87_ucnhPZbvhjysQBlc9EH88qUdtwRiXQpSewvq59aqCf7B4m-Bp0o-tVXQvlB7xugG9X8S6GexDMEjPLLDcgyv-iWOe29KIbZMYVZCCJbCPcOqcV7dzS4a6vqBfByVXMAEdfHcWtL3_f1D9wWxfj5ta_iBB2i',
+        alt: 'Goechala mountain pass with prayer flags and snow peaks',
+        tags: ['high-altitude', 'pass', 'expedition']
+      },
+      {
+        id: 'dzongri',
+        name: 'Dzongri',
+        state: 'Sikkim',
+        season: ['Spring', 'Autumn'],
+        seasonLabel: 'Mar–May, Oct–Nov',
+        difficulty: 'Moderate',
+        durationDays: 6,
+        durationLabel: '5–6 Days',
+        budgetValue: 12500,
+        budgetLabel: 'From ~₹12,500*',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrAURk8j0E2j2YxV5bHRs2iCryaE3lvfQ-fYZiGO0gyJf0MMV4c7cSwHZitBImc9Tu9CFCziAwm_PBQVa2T-M39WoLir-VH-05nU1ySi-fjxvzMKUY-CppSQLyemQProRDKLvUxJx-2gHWp-Y1ab4wojsaE7rXZze0Uylqo4kIKocEwdXnkTmZw1vqHs1GjDXQyflUrD5Nm847amG0s7EIaygUkpNcU1Zc49z4vudV7HkxN-hGlq',
+        alt: 'Dzongri alpine meadow in Sikkim',
+        tags: ['meadow', 'trekking', 'sikkim']
+      },
+      {
+        id: 'hampta',
+        name: 'Hampta Pass',
+        state: 'Himachal Pradesh',
+        season: ['Summer', 'Autumn'],
+        seasonLabel: 'Jun–Sep',
+        difficulty: 'Moderate',
+        durationDays: 5,
+        durationLabel: '5 Days',
+        budgetValue: 8800,
+        budgetLabel: 'From ~₹8,800*',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrBOP_eUJMY8rwQXRK80NOW8wN1vxP0CflqC9AaA8KgcAEZ3HoP87j9zC8c4ACx1g6kNapT3dAHq4_rNGsIK6PyoK87MWkqKrOQDPWIbzGpyD815C6zlSHjPJl3tZD0ZxapdJp08dicfVzbDg6eLn0mqjcSeNAp57Jt3S8i5a9YonBnYOpkVRTWsS_n3IteUB9Gk4Jc0zCFdEMo7zF-RA-TxNoCwp8PiVfkodLN_zs4SOBdy63v6',
+        alt: 'Lush green valley and glacial stream at Hampta Pass',
+        tags: ['crossover', 'valley', 'camping']
+      },
+      {
+        id: 'triund',
+        name: 'Triund',
+        state: 'Himachal Pradesh',
+        season: ['Spring', 'Summer', 'Autumn'],
+        seasonLabel: 'Mar–Jun, Sep–Nov',
+        difficulty: 'Easy',
+        durationDays: 2,
+        durationLabel: '2 Days',
+        budgetValue: 4500,
+        budgetLabel: 'From ~₹4,500*',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCx3VTsMYOwCMJTJK1K48BZsx8fa_gyIHxt-R4FFUQRH3y-5HBBNfqcPRv8yje8VRjdj-KgQ70rtplyOZL3G0u-AWKpfUZgzOHErz7m-dX-zcH2NFrO3M2Yk1a8TliCL6A2XEmkwN1w8XulPVG1-TuiV3lqu79Xwhb8OYN6i0cDOxqnUuKtwuMZ11eLB4wIMPqZPyiL_5nN4oV6lJeO8Gt09ztm4bIVo_HHDezhQZboiRqlpy94',
+        alt: 'Triund ridge campsite overlooking Dhauladhar range at sunset',
+        tags: ['weekend', 'camping', 'beginner', 'solo']
+      },
+      {
+        id: 'kedarkantha',
+        name: 'Kedarkantha',
+        state: 'Uttarakhand',
+        season: ['Winter', 'Spring'],
+        seasonLabel: 'Dec–Apr',
+        difficulty: 'Easy',
+        durationDays: 5,
+        durationLabel: '5 Days',
+        budgetValue: 7800,
+        budgetLabel: 'From ~₹7,800*',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrBokflA5AC57IEe7nn0wYLEtHZzl7eeeyUpUgjgpRBSAhnrg1TDAc2ePPoT6KS3szPGMl_VbcqNXQ8pPSuAGKTI0gnzL1uNoMEuTADpEOA0or-n5tbqEFPL3ZDBvAbqp-G4xICoeflDk7cFvFSlpVggzTJkITnzzZ66yOfYln_rAIdp4-iykNOoM076b_sWsYnkXsxCw8arn_64YW1C_Jy520_lDxNA3CCJPI42Z3_Fp3tjnhNRKuf4swQ',
+        alt: 'Snow-covered pine forest trail at Kedarkantha',
+        tags: ['snow', 'winter', 'summit', 'beginner']
+      },
+      {
+        id: 'valley',
+        name: 'Valley of Flowers',
+        state: 'Uttarakhand',
+        season: ['Summer'],
+        seasonLabel: 'Jul–Sep',
+        difficulty: 'Easy',
+        durationDays: 6,
+        durationLabel: '5–6 Days',
+        budgetValue: 10500,
+        budgetLabel: 'From ~₹10,500*',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrBGUtWfFhqKNJSeKrNLvQu4i9OLdqxXofPkkK0Lo3iZy722TQknaYNKovEykQKDCsDp5Hzy3Gz2RDSwgaChDFb2jzDF0ZpJVZGgaRr-Qj2QwpAf89zqrBExGf1Aj8ngzNCvTQsztHFsh_1TIys2Cfj7AxiV2wSmj0N0b11OK9OooftsfpjEwAxC7-ndFeY5FXm3jY7Kio8BcSjsSlRVv1g0Lfz7kqg47RSh5oR9sJVa3q_vLMkPSMsspFVmP0LM',
+        alt: 'Wildflowers blooming in Valley of Flowers National Park',
+        tags: ['flowers', 'valley', 'nature', 'beginner']
+      }
+    ];
+
+    const CHECKLIST_CATEGORIES = [
+      'All',
+      'Clothing',
+      'Footwear',
+      'Backpacking Gear',
+      'Camping Equipment',
+      'Food & Hydration',
+      'Personal Essentials',
+      'First Aid & Safety',
+      'Electronics'
+    ];
+
+    const CHECKLIST_DATA = [
+      { id: 1, name: 'Trekking shoes', category: 'Footwear', packed: true },
+      { id: 2, name: 'Waterproof jacket', category: 'Clothing', packed: true },
+      { id: 3, name: 'Thermal wear', category: 'Clothing', packed: false },
+      { id: 4, name: 'Backpack (40–50L)', category: 'Backpacking Gear', packed: true },
+      { id: 5, name: 'Rain cover', category: 'Backpacking Gear', packed: false },
+      { id: 6, name: 'Sleeping bag', category: 'Camping Equipment', packed: true },
+      { id: 7, name: 'Headlamp', category: 'Electronics', packed: false },
+      { id: 8, name: 'Water bottle (2L)', category: 'Food & Hydration', packed: true },
+      { id: 9, name: 'First-aid kit', category: 'First Aid & Safety', packed: true },
+      { id: 10, name: 'Power bank', category: 'Electronics', packed: false },
+      { id: 11, name: 'Woolen socks (3 pairs)', category: 'Footwear', packed: true },
+      { id: 12, name: 'Fleece mid-layer', category: 'Clothing', packed: true },
+      { id: 13, name: 'Trekking poles', category: 'Backpacking Gear', packed: false },
+      { id: 14, name: 'Sleeping mat', category: 'Camping Equipment', packed: false },
+      { id: 15, name: 'Electrolyte sachets', category: 'Food & Hydration', packed: true },
+      { id: 16, name: 'Trail mix & energy bars', category: 'Food & Hydration', packed: true },
+      { id: 17, name: 'Sunscreen & lip balm', category: 'Personal Essentials', packed: true },
+      { id: 18, name: 'Quick-dry towel', category: 'Personal Essentials', packed: false },
+      { id: 19, name: 'Whistle & blister tape', category: 'First Aid & Safety', packed: false },
+      { id: 20, name: 'ID proof & permits copy', category: 'Personal Essentials', packed: true }
+    ];
+
+    const MONTHS = [
+      { label: 'Jan', note: 'Best for winter snow trails: Kedarkantha (Uttarakhand). Carry sub-zero thermals.' },
+      { label: 'Feb', note: 'Peak snow season on Kedarkantha; crisp winter views from Triund lower camp.' },
+      { label: 'Mar', note: 'Spring begins: Sandakphu, Singalila, and Dzongri start blooming with rhododendrons.' },
+      { label: 'Apr', note: 'Prime spring window: Sandakphu, Dzongri, Goechala, and Triund offer clear skies.' },
+      { label: 'May', note: 'Warm days, pleasant ridges: Triund, Sandakphu, Dzongri, and early Hampta Pass.' },
+      { label: 'Jun', note: 'Early summer escapes: Hampta Pass and Triund before heavy monsoon rains arrive.' },
+      { label: 'Jul', note: 'Monsoon alert: Landslide risk in steep valleys. Valley of Flowers opens in full bloom.' },
+      { label: 'Aug', note: 'Peak Valley of Flowers season; avoid high-risk monsoon slopes elsewhere.' },
+      { label: 'Sep', note: 'Post-monsoon clarity returns: Hampta Pass, Triund, and Valley of Flowers shine.' },
+      { label: 'Oct', note: 'Golden autumn visibility: Sandakphu, Goechala, Dzongri, and Triund are at their best.' },
+      { label: 'Nov', note: 'Crisp mountain air: Sandakphu and Triund offer sharp Himalayan panoramas.' },
+      { label: 'Dec', note: 'Early winter snow arrives on Kedarkantha and Sandakphu ridges.' }
+    ];
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.hasAttribute('hidden');
+      if (isHidden) {
+        mobileMenu.removeAttribute('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        mobileMenu.setAttribute('hidden', '');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Destinations Filtering & Search
+    const destinationsGrid = document.getElementById('destinationsGrid');
+    const noDestinationsState = document.getElementById('noDestinationsState');
+    const destinationCountText = document.getElementById('destinationCountText');
+    const heroSearchInput = document.getElementById('heroSearchInput');
+    const heroSearchForm = document.getElementById('heroSearchForm');
+    const filterState = document.getElementById('filterState');
+    const filterDifficulty = document.getElementById('filterDifficulty');
+    const filterBudget = document.getElementById('filterBudget');
+    const filterDuration = document.getElementById('filterDuration');
+    const filterSeason = document.getElementById('filterSeason');
+
+    function renderDestinations() {
+      const query = heroSearchInput.value.trim().toLowerCase();
+      const stateVal = filterState.value;
+      const diffVal = filterDifficulty.value;
+      const budgetVal = filterBudget.value;
+      const durVal = filterDuration.value;
+      const seasonVal = filterSeason.value;
+
+      const filtered = DESTINATIONS.filter((d) => {
+        if (query) {
+          const hay = `${d.name} ${d.state} ${d.difficulty} ${d.tags.join(' ')}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        if (stateVal !== 'all' && d.state !== stateVal) return false;
+        if (diffVal !== 'all' && d.difficulty !== diffVal) return false;
+        if (budgetVal === 'low' && d.budgetValue >= 8000) return false;
+        if (budgetVal === 'mid' && (d.budgetValue < 8000 || d.budgetValue > 15000)) return false;
+        if (budgetVal === 'high' && d.budgetValue <= 15000) return false;
+        if (durVal === 'short' && d.durationDays > 4) return false;
+        if (durVal === 'medium' && (d.durationDays < 5 || d.durationDays > 7)) return false;
+        if (durVal === 'long' && d.durationDays < 8) return false;
+        if (seasonVal !== 'all' && !d.season.includes(seasonVal)) return false;
+        return true;
+      });
+
+      destinationsGrid.innerHTML = filtered.map((d) => `
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col justify-between transition-transform duration-card-hover ease-card-hover hover:-translate-y-1"
+        >
+          <div>
+            <div class="relative h-48 w-full overflow-hidden bg-surface-container">
+              <img src="${d.image}" alt="${d.alt}" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/95 text-on-surface font-body text-label-sm">${d.difficulty}</span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-sm text-primary">${d.state}</span>
+              <h3 class="font-headline text-headline-sm text-on-surface">${d.name}</h3>
+              <div class="pt-1 flex flex-col gap-1 text-body-sm text-on-surface-variant">
+                <div class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">calendar_month</span>
+                  <span>${d.seasonLabel}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">schedule</span>
+                  <span>${d.durationLabel}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-md py-3 border-t border-outline-variant bg-surface-container-low/50 flex items-center justify-between gap-2">
+            <span class="font-mono text-body-sm text-on-surface tabular-nums">${d.budgetLabel}</span>
+            <a href="#budget" data-dest-id="${d.id}" class="plan-budget-link font-body text-label-sm text-primary hover:underline">Estimate Cost</a>
+          </footer>
+        </article>
+      `).join('');
+
+      if (filtered.length === 0) {
+        destinationsGrid.setAttribute('hidden', '');
+        noDestinationsState.removeAttribute('hidden');
+      } else {
+        destinationsGrid.removeAttribute('hidden');
+        noDestinationsState.setAttribute('hidden', '');
+      }
+
+      destinationCountText.textContent = `Showing ${filtered.length} of ${DESTINATIONS.length} trails • *Illustrative starting estimates`;
+
+      document.querySelectorAll('.plan-budget-link').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.getAttribute('data-dest-id');
+          const select = document.getElementById('budgetDest');
+          if (select && id) {
+            select.value = id;
+            calculateBudget();
+          }
+        });
+      });
+    }
+
+    function resetAllFilters() {
+      heroSearchInput.value = '';
+      filterState.value = 'all';
+      filterDifficulty.value = 'all';
+      filterBudget.value = 'all';
+      filterDuration.value = 'all';
+      filterSeason.value = 'all';
+      renderDestinations();
+    }
+
+    [filterState, filterDifficulty, filterBudget, filterDuration, filterSeason].forEach((sel) => {
+      sel.addEventListener('change', renderDestinations);
+    });
+    heroSearchInput.addEventListener('input', renderDestinations);
+    heroSearchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      renderDestinations();
+      document.getElementById('explore').scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('resetFiltersBtn').addEventListener('click', resetAllFilters);
+    document.getElementById('emptyResetBtn').addEventListener('click', resetAllFilters);
+    document.getElementById('viewAllBtn').addEventListener('click', resetAllFilters);
+
+    // Checklist Interaction
+    let activeChecklistCat = 'All';
+    const checklistCategoriesEl = document.getElementById('checklistCategories');
+    const checklistItemsEl = document.getElementById('checklistItems');
+
+    function renderChecklist() {
+      const total = CHECKLIST_DATA.length;
+      const packed = CHECKLIST_DATA.filter((i) => i.packed).length;
+      const remaining = total - packed;
+      const pct = Math.round((packed / total) * 100);
+
+      document.getElementById('checklistCountLabel').textContent = `${packed}/${total} Items Packed`;
+      document.getElementById('checklistRemainingLabel').textContent = `${remaining} Still Missing`;
+      document.getElementById('checklistProgressBar').style.width = `${pct}%`;
+      document.getElementById('checklistProgressBarWrap').setAttribute('aria-valuenow', String(pct));
+      document.getElementById('checklistStatusText').textContent = `${pct}% Ready for Your Adventure!`;
+
+      checklistCategoriesEl.innerHTML = CHECKLIST_CATEGORIES.map((cat) => {
+        const isSelected = cat === activeChecklistCat;
+        return `
+          <button
+            type="button"
+            data-cat="${cat}"
+            aria-pressed="${isSelected}"
+            class="cat-pill px-3 py-1.5 rounded-full text-label-sm font-body border transition-colors duration-state-change ${
+              isSelected
+                ? 'bg-primary text-on-primary border-primary'
+                : 'bg-surface text-on-surface border-outline-variant hover:bg-surface-container-low'
+            }"
+          >${cat}</button>
+        `;
+      }).join('');
+
+      const visibleItems = activeChecklistCat === 'All'
+        ? CHECKLIST_DATA
+        : CHECKLIST_DATA.filter((i) => i.category === activeChecklistCat);
+
+      checklistItemsEl.innerHTML = visibleItems.map((item) => `
+        <li>
+          <label class="flex items-center justify-between gap-2 p-3 rounded-md border cursor-pointer transition-colors duration-state-change ${
+            item.packed
+              ? 'bg-surface-container-low/60 border-outline-variant'
+              : 'bg-surface-container-lowest border-secondary'
+          }">
+            <span class="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                data-item-id="${item.id}"
+                ${item.packed ? 'checked' : ''}
+                class="rounded border-outline text-primary focus:ring-primary"
+              >
+              <span class="font-body text-body-sm ${item.packed ? 'line-through text-on-surface-variant' : 'text-on-surface font-medium'}">${item.name}</span>
+            </span>
+            ${
+              item.packed
+                ? '<span class="text-label-sm text-primary">Packed</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-sm">Still Missing</span>'
+            }
+          </label>
+        </li>
+      `).join('');
+
+      document.querySelectorAll('.cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeChecklistCat = btn.getAttribute('data-cat');
+          renderChecklist();
+        });
+      });
+
+      checklistItemsEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const id = Number(cb.getAttribute('data-item-id'));
+          const target = CHECKLIST_DATA.find((i) => i.id === id);
+          if (target) target.packed = cb.checked;
+          renderChecklist();
+        });
+      });
+    }
+
+    document.getElementById('openFullChecklistBtn').addEventListener('click', () => {
+      activeChecklistCat = 'All';
+      renderChecklist();
+    });
+
+    // Budget Planner Calculator
+    const BUDGET_RATES = {
+      sandakphu: { label: 'Sandakphu, West Bengal', permitPerPerson: 350, baseTransport: 1800 },
+      singalila: { label: 'Singalila National Park, West Bengal', permitPerPerson: 300, baseTransport: 1600 },
+      goechala: { label: 'Goechala, Sikkim', permitPerPerson: 1200, baseTransport: 2600 },
+      dzongri: { label: 'Dzongri, Sikkim', permitPerPerson: 900, baseTransport: 2400 },
+      hampta: { label: 'Hampta Pass, Himachal Pradesh', permitPerPerson: 400, baseTransport: 1900 },
+      triund: { label: 'Triund, Himachal Pradesh', permitPerPerson: 200, baseTransport: 1600 },
+      kedarkantha: { label: 'Kedarkantha, Uttarakhand', permitPerPerson: 450, baseTransport: 1700 },
+      valley: { label: 'Valley of Flowers, Uttarakhand', permitPerPerson: 600, baseTransport: 2100 }
+    };
+
+    function formatINR(num) {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function calculateBudget() {
+      const destKey = document.getElementById('budgetDest').value;
+      const travellers = Math.max(1, Number(document.getElementById('budgetTravellers').value) || 1);
+      const days = Math.max(1, Number(document.getElementById('budgetDays').value) || 1);
+      const transport = document.getElementById('budgetTransport').value;
+      const stay = document.getElementById('budgetStay').value;
+      const food = document.getElementById('budgetFood').value;
+
+      const dest = BUDGET_RATES[destKey] || BUDGET_RATES.triund;
+      const transportMult = transport === 'bus' ? 1 : transport === 'train' ? 1.45 : 2.6;
+      const stayPerNight = stay === 'homestay' ? 450 : stay === 'camp' ? 350 : 1100;
+      const foodPerDay = food === 'budget' ? 300 : food === 'standard' ? 500 : 800;
+
+      const cTransport = dest.baseTransport * transportMult * travellers;
+      const cStay = stayPerNight * days * travellers;
+      const cFood = foodPerDay * days * travellers;
+      const cPermits = dest.permitPerPerson * travellers;
+      const cEquip = (stay === 'guided' ? 0 : 500) * travellers;
+      const cMisc = 400 * travellers;
+
+      const total = cTransport + cStay + cFood + cPermits + cEquip + cMisc;
+      const perPerson = total / travellers;
+
+      document.getElementById('budgetResultTitle').textContent = `${dest.label} • ${days} Days`;
+      document.getElementById('budgetTotalOut').textContent = formatINR(total);
+      document.getElementById('budgetPerPersonOut').textContent = formatINR(perPerson);
+      document.getElementById('costTransport').textContent = formatINR(cTransport);
+      document.getElementById('costStay').textContent = formatINR(cStay);
+      document.getElementById('costFood').textContent = formatINR(cFood);
+      document.getElementById('costPermits').textContent = formatINR(cPermits);
+      document.getElementById('costEquipment').textContent = formatINR(cEquip);
+      document.getElementById('costMisc').textContent = formatINR(cMisc);
+
+      const tip = transport === 'private'
+        ? '<strong>Budget-saving tip:</strong> Switching from a private cab to overnight state buses or shared jeeps can cut your transport cost by nearly half.'
+        : '<strong>Budget-saving tip:</strong> Travelling in a group of 3–4 and renting sleeping bags at the base village keeps per-person expenses low.';
+      document.getElementById('budgetTipOut').innerHTML = tip;
+    }
+
+    document.getElementById('budgetForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      calculateBudget();
+    });
+    ['budgetDest', 'budgetTravellers', 'budgetDays', 'budgetTransport', 'budgetStay', 'budgetFood'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', calculateBudget);
+    });
+
+    // Seasonal Month Selector
+    let activeMonth = 'Oct';
+    const monthPillsEl = document.getElementById('monthPills');
+    const monthRecEl = document.getElementById('monthRecommendation');
+
+    function renderMonths() {
+      monthPillsEl.innerHTML = MONTHS.map((m) => {
+        const isSelected = m.label === activeMonth;
+        return `
+          <button
+            type="button"
+            data-month="${m.label}"
+            aria-pressed="${isSelected}"
+            class="month-pill px-3 py-1.5 rounded-full font-body text-label-sm border transition-colors duration-state-change ${
+              isSelected
+                ? 'bg-primary text-on-primary border-primary'
+                : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container-low'
+            }"
+          >${m.label}</button>
+        `;
+      }).join('');
+
+      const found = MONTHS.find((m) => m.label === activeMonth);
+      if (found) monthRecEl.textContent = `${found.label}: ${found.note}`;
+
+      document.querySelectorAll('.month-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMonth = btn.getAttribute('data-month');
+          renderMonths();
+        });
+      });
+    }
+
+    // Initialize
+    renderDestinations();
+    renderChecklist();
+    calculateBudget();
+    renderMonths();
+  </script>
+
+
+</body></html>

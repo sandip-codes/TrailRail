@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrailMate — Community Stories</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="28db96db5596b8ef===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#244B36',
+        'deep-charcoal': '#202923',
+        'warm-cream': '#F5F3EB',
+        'earthy-beige': '#D9D1BE',
+        'muted-orange': '#D98B52',
+        'primary': '#244B36',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F6750',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D98B52',
+        'on-secondary': '#202923',
+        'secondary-container': '#FFEDE4',
+        'on-secondary-container': '#502500',
+        'background': '#F5F3EB',
+        'on-background': '#202923',
+        'surface': '#F5F3EB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFECE1',
+        'surface-container': '#D9D1BE',
+        'surface-container-high': '#CFC6B0',
+        'on-surface': '#202923',
+        'on-surface-variant': '#414943',
+        'outline': '#717973',
+        'outline-variant': '#C9C1AE',
+        'inverse-surface': '#202923',
+        'inverse-on-surface': '#F5F3EB',
+        'success': '#244B36',
+        'on-success': '#FFFFFF',
+        'warning': '#8E4E1A',
+        'on-warning': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- STICKY NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-surface/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+        <a href="../trailmate-home/TrailMateHome.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-primary text-on-primary">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 19L9.5 7L14 14L17 10L21 19H3Z"></path>
+              <path d="M9.5 7L11.5 10.5"></path>
+            </svg>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface leading-none">TrailMate</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">First-Time Trail Guide</span>
+          </span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="../trailmate-home/TrailMateHome.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Home</a>
+          <a href="../trailmate-destination-detail/TrailMateDestinationDetail.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Explore</a>
+          <a href="../trailmate-home/TrailMateHome.html#start-here" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Trekking &amp; Camping</a>
+          <a href="../trailmate-checklist/TrailMateChecklist.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Backpacking Checklist</a>
+          <a href="../trailmate-budget-planner/TrailMateBudgetPlanner.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Budget Planner</a>
+          <a href="#community-hub" class="font-body text-label-lg text-primary border-b-2 border-primary pb-0.5 font-medium">Community</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../trailmate-destination-detail/TrailMateDestinationDetail.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Start Exploring</span>
+          </a>
+
+          <button id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-low text-on-surface hover:bg-surface-container">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobileMenu" hidden class="lg:hidden border-t border-outline-variant bg-surface px-gutter-md py-gutter-md">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-sm">
+          <a href="../trailmate-home/TrailMateHome.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Home</a>
+          <a href="../trailmate-destination-detail/TrailMateDestinationDetail.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Explore</a>
+          <a href="../trailmate-home/TrailMateHome.html#start-here" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Trekking &amp; Camping</a>
+          <a href="../trailmate-checklist/TrailMateChecklist.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Backpacking Checklist</a>
+          <a href="../trailmate-budget-planner/TrailMateBudgetPlanner.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Budget Planner</a>
+          <a href="#community-hub" class="py-2 font-body text-label-lg text-primary font-medium">Community</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="community-hub" class="flex-1">
+
+      <!-- Page Header -->
+      <section class="bg-surface-container-low border-b border-outline-variant py-gutter-xl">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <span class="self-start px-3 py-1 rounded-full bg-surface-container text-on-surface font-body text-label-sm">Sample Stories (Demonstration Data)</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Real Journeys. Real Experiences.
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Learn what first-time trekkers packed, spent, and wished they knew before stepping onto Indian trails.
+            </p>
+          </div>
+          <a href="#share-form" class="self-start lg:self-auto inline-flex items-center gap-gutter-xs px-gutter-lg py-3 rounded-md bg-secondary text-on-secondary hover:opacity-90 font-body text-label-lg">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">rate_review</span>
+            <span>Share Your Experience</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Stories Feed + Filter -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-section">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-xl">
+          <div id="stateFilters" class="flex flex-wrap items-center gap-gutter-xs">
+            <!-- Populated via JS -->
+          </div>
+          <span id="storyCount" class="font-body text-body-sm text-on-surface-variant">Showing 4 sample stories</span>
+        </div>
+
+        <div id="storiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Populated via JS -->
+        </div>
+      </section>
+
+      <!-- Share Experience & Photo Upload Preview -->
+      <section id="share-form" class="bg-surface-container-low border-y border-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-primary uppercase tracking-wider">Contribute to TrailMate</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">
+              Share Your First Trek Story &amp; Photos
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Help future beginners understand real weather conditions, actual expenses, and what gear mattered most.
+            </p>
+            <div class="rounded-md bg-surface-container p-gutter-md mt-2">
+              <p class="font-body text-body-sm text-on-surface">
+                <strong>Note:</strong> Submissions here add a live preview card to the feed above. Persistent photo uploads and traveller profiles are structured for Supabase integration.
+              </p>
+            </div>
+          </div>
+
+          <form id="shareStoryForm" class="lg:col-span-7 rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-lg text-on-surface">Your name or @handle</span>
+              <input id="storyHandle" type="text" required placeholder="@ananya_treks" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-sm py-2.5 px-3 focus:border-primary focus:ring-primary">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-lg text-on-surface">Destination</span>
+              <select id="storyDest" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-sm py-2.5 px-3 focus:border-primary focus:ring-primary">
+                <option value="Sandakphu|West Bengal|../../images/dest_sandakphu.jpg">Sandakphu, West Bengal</option>
+                <option value="Triund|Himachal Pradesh|../../images/dest_triund.jpg">Triund, Himachal Pradesh</option>
+                <option value="Kedarkantha|Uttarakhand|../../images/dest_kedarkantha.jpg">Kedarkantha, Uttarakhand</option>
+                <option value="Goechala|Sikkim|../../images/dest_goechala.jpg">Goechala, Sikkim</option>
+                <option value="Hampta Pass|Himachal Pradesh|../../images/dest_hampta.jpg">Hampta Pass, Himachal Pradesh</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-lg text-on-surface">Travel month &amp; year</span>
+              <input id="storyDate" type="text" required placeholder="Nov 2025" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-sm py-2.5 px-3 focus:border-primary focus:ring-primary">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-lg text-on-surface">Approx. spend (₹)</span>
+              <input id="storySpend" type="number" min="500" required placeholder="6500" class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-sm py-2.5 px-3 focus:border-primary focus:ring-primary tabular-nums">
+            </label>
+
+            <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-lg text-on-surface">What should beginners know?</span>
+              <textarea id="storyQuote" rows="3" required placeholder="Share one honest tip about weather, footwear, or budgeting..." class="rounded-md bg-surface border border-outline-variant text-on-surface font-body text-body-sm py-2.5 px-3 focus:border-primary focus:ring-primary"></textarea>
+            </label>
+
+            <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-gutter-sm pt-2">
+              <span class="font-body text-body-sm text-on-surface-variant">Tagged as sample preview on submit</span>
+              <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-3 rounded-md bg-primary text-on-primary hover:bg-primary-container font-body text-label-lg">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">publish</span>
+                <span>Post Sample Story</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Photography Gallery -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-section">
+        <div class="max-w-2xl flex flex-col gap-gutter-sm mb-gutter-xl">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+            See the World Through Their Eyes.
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+            Trail moments across mountains, forest paths, campsites, and local villages.
+          </p>
+        </div>
+
+        <div class="columns-1 sm:columns-2 lg:columns-3 gap-gutter-md space-y-gutter-md">
+          <figure class="break-inside-avoid rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOOdW0smuUnE5mF27AZcIEF6tXpu2CFbsyuEIxs9hbdPApzuzz0KnIfbaVSdlqrYQmjwOxE4m2IbucUn_YIOrMOiZpD3X9TrFiYcNK3tl9vhTUaR6r3W0Dj2N5nTM915buDCeTJgFUUWgw44DVHPuIgdyoTSBKcuBSlvwjrZFT44a3_WA_SUxoIuHhTyxB858iT3974a6JFsDIwdHORitwRdIO10Usn80oS46cCPUNGOwik8Sfkx5vXrzr" alt="Tent pitched beside an alpine lake" class="w-full object-cover" data-stitch-original-src="a502c8cf444e9dbb===../../images/gallery_campsite.jpg">
+            <figcaption class="p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center justify-between text-label-sm text-on-surface-variant">
+                <span>@kiran_frames</span>
+                <span>Sikkim • Oct 2025</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface">Lantern light beside a quiet glacial lake.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="break-inside-avoid rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5qlldAwbJIrXAbtdgkbC5JysxfgJKjavsgnfj9rzsFS1k1Ib1j_Ir2Ab1vxs1JP0-PNc2K4d1mJYA4D27P_7V1zw7ltGhpRlEHQtVKiSC1BY0M3KfSnspqULv5tu88it8kBnxnjt9Loa_pnrgMZV5lDaCcTK4qrr7IjpwFgZggMCoMDi5n7PPBllWfua9pq6j7iOf7A8QLJsM17EZc1mwalS5K9q5Dsu2ADv9yM-oR-b9myfjru2t" alt="Misty rhododendron forest in Singalila" class="w-full object-cover" data-stitch-original-src="ce7008eaad05bbe3===../../images/dest_singalila.jpg">
+            <figcaption class="p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center justify-between text-label-sm text-on-surface-variant">
+                <span>@tania_b</span>
+                <span>West Bengal • Apr 2025</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface text-balance">Morning mist drifting through Singalila&#39;s oaks.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="break-inside-avoid rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBcRg_7EsudDA2aF3VE0PPXt_Dqb2N9B8Un2rzygsWFRmNH5B-0jXRZYEm7WTqHvNOIDdf8g2e9BfZfJimC8nMdZhCw2CZLf5C5tK6ytOS8xXIegyBGDOlIs0jt0WC8ItUzJ1SWqaKyAjB4llIvNMByXJz1oIyn6vZwHECiJXNZ5MNl8bnDRcpKPN7_24_tayma27waBBC6EWQ9kGjRxyL3MxCywjmbc0QLXasd_tewRjV3FbK0zF6xs_8" alt="Stone Himalayan mountain village" class="w-full object-cover" data-stitch-original-src="19388255429723b3===../../images/gallery_village.jpg">
+            <figcaption class="p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center justify-between text-label-sm text-on-surface-variant">
+                <span>@dev_wanders</span>
+                <span>Uttarakhand • Sep 2025</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface">Warm tea in a stone village before the climb.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-deep-charcoal text-warm-cream border-t border-outline/30">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-outline/30">
+          <div class="md:col-span-5 flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 19L9.5 7L14 14L17 10L21 19H3Z"></path>
+                </svg>
+              </span>
+              <span class="font-headline text-headline-sm text-on-primary">TrailMate</span>
+            </div>
+            <p class="font-body text-body-md text-earthy-beige max-w-sm">
+              A beginner-friendly outdoor adventure guide, backpacking preparation hub, and destination discovery platform for exploring India&#39;s trails with confidence.
+            </p>
+            <p class="font-body text-label-lg text-secondary pt-1">
+              Explore More. Prepare Better. Travel Smarter.
+            </p>
+          </div>
+
+          <div class="md:col-span-3 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Platform</h3>
+            <a href="../trailmate-home/TrailMateHome.html#explore" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Explore Destinations</a>
+            <a href="../trailmate-home/TrailMateHome.html#start-here" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Trekking Guides</a>
+            <a href="../trailmate-checklist/TrailMateChecklist.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Backpacking Checklist</a>
+            <a href="../trailmate-budget-planner/TrailMateBudgetPlanner.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Budget Planner</a>
+            <a href="#community-hub" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Community</a>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Company</h3>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">About Us</a>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Contact</a>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Privacy Policy</a>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Terms and Conditions</a>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Follow</h3>
+            <a href="#community-hub" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Instagram (Soon)</a>
+            <a href="#community-hub" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">YouTube (Soon)</a>
+            <a href="#community-hub" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Journal (Soon)</a>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-sm text-earthy-beige">
+          <p>© 2026 TrailMate. Demonstration build — illustrative data for preview.</p>
+          <p>Ready for Supabase integration (accounts, saved trips, community uploads).</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script data-stitch-original-script="c134d28b04846393===../../images/dest_triund.jpg|||c8953f13da060c53===../../images/dest_sandakphu.jpg|||6fc1ccbb76eaf55f===../../images/dest_kedarkantha.jpg|||a50812ebc8cfe068===../../images/dest_goechala.jpg">
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.hasAttribute('hidden');
+      if (isHidden) {
+        mobileMenu.removeAttribute('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        mobileMenu.setAttribute('hidden', '');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    const STATES = ['All', 'West Bengal', 'Sikkim', 'Himachal Pradesh', 'Uttarakhand'];
+    let activeState = 'All';
+
+    const STORIES = [
+      {
+        handle: '@aarav_trails (Sample)',
+        dest: 'Triund',
+        state: 'Himachal Pradesh',
+        date: 'Oct 2025',
+        spend: '5,800',
+        rating: '4.8',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCx3VTsMYOwCMJTJK1K48BZsx8fa_gyIHxt-R4FFUQRH3y-5HBBNfqcPRv8yje8VRjdj-KgQ70rtplyOZL3G0u-AWKpfUZgzOHErz7m-dX-zcH2NFrO3M2Yk1a8TliCL6A2XEmkwN1w8XulPVG1-TuiV3lqu79Xwhb8OYN6i0cDOxqnUuKtwuMZ11eLB4wIMPqZPyiL_5nN4oV6lJeO8Gt09ztm4bIVo_HHDezhQZboiRqlpy94',
+        quote: '“I completed my first Himalayan trek last October. The experience was incredible, but I underestimated how cold it would get at night. Carrying an additional thermal layer would have helped.”'
+      },
+      {
+        handle: '@meera_walks (Sample)',
+        dest: 'Sandakphu',
+        state: 'West Bengal',
+        date: 'Nov 2025',
+        spend: '8,500',
+        rating: '4.9',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDNzWaXhiRNr63wbHlbS2GJsL8Dx51WomTlv0KPgChpB9LFT0UMWlJOFWLmL5gN9pBslq5nSUbUmZsbD5g6O862izi6CJyJur71kSbQ2IMHwKUISE2jVW9NGwAWs9Wxe_JuuAAvD1trKrLNuoFoEOUU_tZTzWOSsBib2BW_ni9Hkf58JbbbdrzURfA-8FYLlHbo3zkWYKAIW1hmAnXeB7d_x4OHU0iZwPT6NxlsPqNGe0iM5RWRVOIJ_w',
+        quote: '“Staying in village homestays along the Singalila ridge meant I didn’t need heavy camping gear. Starting early each morning gave us crystal-clear Kanchenjunga views.”'
+      },
+      {
+        handle: '@rohan_solo (Sample)',
+        dest: 'Kedarkantha',
+        state: 'Uttarakhand',
+        date: 'Jan 2026',
+        spend: '7,900',
+        rating: '4.7',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrBokflA5AC57IEe7nn0wYLEtHZzl7eeeyUpUgjgpRBSAhnrg1TDAc2ePPoT6KS3szPGMl_VbcqNXQ8pPSuAGKTI0gnzL1uNoMEuTADpEOA0or-n5tbqEFPL3ZDBvAbqp-G4xICoeflDk7cFvFSlpVggzTJkITnzzZ66yOfYln_rAIdp4-iykNOoM076b_sWsYnkXsxCw8arn_64YW1C_Jy520_lDxNA3CCJPI42Z3_Fp3tjnhNRKuf4swQ',
+        quote: '“Renting microspikes and gaiters in Sankri saved me a lot of money as a student. Breaking in my trekking shoes two weeks before the trip prevented any blisters.”'
+      },
+      {
+        handle: '@neha_peaks (Sample)',
+        dest: 'Goechala',
+        state: 'Sikkim',
+        date: 'Apr 2025',
+        spend: '18,200',
+        rating: '4.9',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDVWKt1faGQ9t4e8wlZsgZ9FusS5vyfkjpqjCWZUj8t8fffq0w2gjdNoqNoKbBwMvFvgYK8-ylwCHmdwPeBWZKUq_87_ucnhPZbvhjysQBlc9EH88qUdtwRiXQpSewvq59aqCf7B4m-Bp0o-tVXQvlB7xugG9X8S6GexDMEjPLLDcgyv-iWOe29KIbZMYVZCCJbCPcOqcV7dzS4a6vqBfByVXMAEdfHcWtL3_f1D9wWxfj5ta_iBB2i',
+        quote: '“Taking the acclimatization day at Dzongri seriously made the early-morning viewpoint climb feel steady and safe.”'
+      }
+    ];
+
+    function renderStories() {
+      const filterEl = document.getElementById('stateFilters');
+      filterEl.innerHTML = STATES.map((s) => {
+        const sel = s === activeState;
+        return `<button type="button" data-state="${s}" class="st-pill px-3 py-1.5 rounded-full font-body text-label-sm border transition-colors ${sel ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:border-primary'}">${s}</button>`;
+      }).join('');
+
+      const list = activeState === 'All' ? STORIES : STORIES.filter((st) => st.state === activeState);
+      document.getElementById('storyCount').textContent = `Showing ${list.length} sample ${list.length === 1 ? 'story' : 'stories'}`;
+
+      document.getElementById('storiesGrid').innerHTML = list.map((st) => `
+        <article class="h-full rounded-lg bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col justify-between">
+          <div>
+            <img src="${st.image}" alt="${st.dest} trail photo" class="w-full h-48 object-cover">
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h3 class="font-body text-title-md text-on-surface">${st.handle}</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">${st.dest}, ${st.state} • ${st.date}</p>
+                </div>
+                <span class="inline-flex items-center gap-1 font-mono text-label-sm text-primary">
+                  <span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span>${st.rating}</span>
+                </span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty">${st.quote}</p>
+            </div>
+          </div>
+          <footer class="px-gutter-lg py-gutter-md border-t border-outline-variant flex items-center justify-between">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">Approx. ₹${st.spend} (Sample)</span>
+            <a href="../trailmate-destination-detail/TrailMateDestinationDetail.html" class="font-body text-label-lg text-primary hover:underline">View Trail</a>
+          </footer>
+        </article>
+      `).join('');
+
+      document.querySelectorAll('.st-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeState = btn.getAttribute('data-state');
+          renderStories();
+        });
+      });
+    }
+
+    document.getElementById('shareStoryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const handle = document.getElementById('storyHandle').value.trim();
+      const [dest, state, image] = document.getElementById('storyDest').value.split('|');
+      const date = document.getElementById('storyDate').value.trim();
+      const spend = Number(document.getElementById('storySpend').value || 5000).toLocaleString('en-IN');
+      const quote = document.getElementById('storyQuote').value.trim();
+
+      STORIES.unshift({
+        handle: `${handle} (Sample)`,
+        dest,
+        state,
+        date,
+        spend,
+        rating: '5.0',
+        image,
+        quote: `“${quote}”`
+      });
+      activeState = 'All';
+      e.target.reset();
+      renderStories();
+    });
+
+    renderStories();
+  </script>
+
+
+</body></html>

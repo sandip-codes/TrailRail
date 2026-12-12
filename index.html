@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrailRail — Your First Adventure Starts Here</title>
+    <meta
+      name="description"
+      content="A beginner-friendly outdoor adventure guide, backpacking checklist, budget planner, and community stories hub for exploring India's Himalayan trails."
+    />
+    <meta property="og:title" content="TrailRail — Your First Adventure Starts Here" />
+    <meta
+      property="og:description"
+      content="Discover incredible trails across West Bengal, Sikkim, Himachal Pradesh, and Uttarakhand, prepare your backpack, plan your budget, and learn from real traveller stories."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('trailrail_theme_v1');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+          var savedAccent = localStorage.getItem('trailrail_accent_v1');
+          if (savedAccent === 'cedar' || savedAccent === 'woodland') {
+            document.documentElement.setAttribute('data-accent', savedAccent);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

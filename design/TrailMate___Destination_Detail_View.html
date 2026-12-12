@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrailMate — Destination Detail View</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="28db96db5596b8ef===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#244B36',
+        'deep-charcoal': '#202923',
+        'warm-cream': '#F5F3EB',
+        'earthy-beige': '#D9D1BE',
+        'muted-orange': '#D98B52',
+        'primary': '#244B36',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F6750',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D98B52',
+        'on-secondary': '#202923',
+        'secondary-container': '#FFEDE4',
+        'on-secondary-container': '#502500',
+        'background': '#F5F3EB',
+        'on-background': '#202923',
+        'surface': '#F5F3EB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFECE1',
+        'surface-container': '#D9D1BE',
+        'surface-container-high': '#CFC6B0',
+        'on-surface': '#202923',
+        'on-surface-variant': '#414943',
+        'outline': '#717973',
+        'outline-variant': '#C9C1AE',
+        'inverse-surface': '#202923',
+        'inverse-on-surface': '#F5F3EB',
+        'success': '#244B36',
+        'on-success': '#FFFFFF',
+        'warning': '#8E4E1A',
+        'on-warning': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- STICKY NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-surface/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+        <a href="../trailmate-home/TrailMateHome.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-primary text-on-primary">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 19L9.5 7L14 14L17 10L21 19H3Z"></path>
+              <path d="M9.5 7L11.5 10.5"></path>
+            </svg>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface leading-none">TrailMate</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">First-Time Trail Guide</span>
+          </span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="../trailmate-home/TrailMateHome.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Home</a>
+          <a href="#trail-detail" class="font-body text-label-lg text-primary border-b-2 border-primary pb-0.5 font-medium">Explore</a>
+          <a href="../trailmate-home/TrailMateHome.html#start-here" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Trekking &amp; Camping</a>
+          <a href="../trailmate-checklist/TrailMateChecklist.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Backpacking Checklist</a>
+          <a href="../trailmate-budget-planner/TrailMateBudgetPlanner.html" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Budget Planner</a>
+          <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium">Community</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../trailmate-home/TrailMateHome.html#explore" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Start Exploring</span>
+          </a>
+
+          <button id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-low text-on-surface hover:bg-surface-container">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobileMenu" hidden class="lg:hidden border-t border-outline-variant bg-surface px-gutter-md py-gutter-md">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-sm">
+          <a href="../trailmate-home/TrailMateHome.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Home</a>
+          <a href="#trail-detail" class="py-2 font-body text-label-lg text-primary font-medium">Explore</a>
+          <a href="../trailmate-home/TrailMateHome.html#start-here" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Trekking &amp; Camping</a>
+          <a href="../trailmate-checklist/TrailMateChecklist.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Backpacking Checklist</a>
+          <a href="../trailmate-budget-planner/TrailMateBudgetPlanner.html" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Budget Planner</a>
+          <a href="../trailmate-home/TrailMateHome.html#community" class="py-2 font-body text-label-lg text-on-surface-variant font-medium">Community</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="trail-detail" class="flex-1">
+
+      <!-- Contextual Breadcrumb & Destination Switcher -->
+      <div class="bg-surface-container-low border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+          <a href="../trailmate-home/TrailMateHome.html#explore" class="inline-flex items-center gap-1.5 font-body text-label-lg text-primary hover:underline">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+            <span>Back to Explore Destinations</span>
+          </a>
+
+          <div id="destSwitcher" class="flex flex-wrap items-center gap-gutter-xs" aria-label="Switch destination guide">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Banner -->
+      <section class="relative overflow-hidden bg-deep-charcoal min-h-[360px] md:min-h-[400px] flex items-end">
+        <img id="ddHeroImg" src="https://lh3.googleusercontent.com/aida/ALJJyrDNzWaXhiRNr63wbHlbS2GJsL8Dx51WomTlv0KPgChpB9LFT0UMWlJOFWLmL5gN9pBslq5nSUbUmZsbD5g6O862izi6CJyJur71kSbQ2IMHwKUISE2jVW9NGwAWs9Wxe_JuuAAvD1trKrLNuoFoEOUU_tZTzWOSsBib2BW_ni9Hkf58JbbbdrzURfA-8FYLlHbo3zkWYKAIW1hmAnXeB7d_x4OHU0iZwPT6NxlsPqNGe0iM5RWRVOIJ_w" alt="Sandakphu ridge at sunrise" class="absolute inset-0 w-full h-full object-cover" data-stitch-original-src="c8953f13da060c53===../../images/dest_sandakphu.jpg">
+        <div class="absolute inset-0 bg-deep-charcoal/70" aria-hidden="true"></div>
+        <div class="relative z-10 w-full">
+          <div class="max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span id="ddState" class="px-3 py-1 rounded-full bg-surface-container-lowest/95 text-on-surface font-body text-label-sm">West Bengal</span>
+                <span id="ddDifficulty" class="px-3 py-1 rounded-full bg-secondary text-on-secondary font-body text-label-sm">Moderate</span>
+              </div>
+              <h1 id="ddTitle" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-on-primary">Sandakphu</h1>
+              <p id="ddSubtitle" data-design-text-token="body-lg" class="font-body text-body-lg text-warm-cream max-w-2xl">
+                A classic Himalayan ridge trek offering panoramic views of four of the world&#39;s five highest peaks, with cozy village teahouses along the way.
+              </p>
+            </div>
+            <div class="rounded-lg bg-surface-container-lowest/95 px-gutter-lg py-gutter-md flex flex-col gap-0.5 shrink-0">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">Illustrative Starting Budget</span>
+              <span id="ddBudget" data-design-text-token="headline-md" class="font-mono text-headline-md text-primary tabular-nums">~₹9,500*</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Snapshot Metrics -->
+      <section class="bg-surface-container-low border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-md grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+          <div class="flex flex-col">
+            <span class="font-body text-label-sm text-on-surface-variant">Duration</span>
+            <span id="ddDuration" class="font-mono text-title-md text-on-surface">6 Days</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-body text-label-sm text-on-surface-variant">Max Altitude</span>
+            <span id="ddAltitude" class="font-mono text-title-md text-on-surface tabular-nums">3,636 m (11,929 ft)</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-body text-label-sm text-on-surface-variant">Best Season</span>
+            <span id="ddSeason" class="font-body text-title-md text-on-surface">Mar–May, Oct–Dec</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-body text-label-sm text-on-surface-variant">Base / Nearest Hub</span>
+            <span id="ddHub" class="font-body text-title-md text-on-surface">Manebhanjan / NJP</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Content Grid -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left: Guide & Itinerary -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-xl">
+
+            <!-- Beginner Overview -->
+            <article class="rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Why This Trail Works for Beginners</h2>
+              <p id="ddOverview" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Sandakphu follows a well-defined ridge trail through Singalila National Park. Because warm homestays and teahouses exist at every stage, first-time trekkers do not have to carry heavy tents or cooking gear.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-2">
+                <div class="rounded-md bg-surface-container-low p-gutter-md">
+                  <span class="font-body text-label-lg text-on-surface block mb-1">Permits &amp; Entry</span>
+                  <p id="ddPermits" class="font-body text-body-sm text-on-surface-variant">Singalila National Park entry ticket &amp; valid photo ID required at Manebhanjan checkpost.</p>
+                </div>
+                <div class="rounded-md bg-surface-container-low p-gutter-md">
+                  <span class="font-body text-label-lg text-on-surface block mb-1">Safety &amp; Weather Note</span>
+                  <p id="ddSafety" class="font-body text-body-sm text-on-surface-variant">Ridge winds drop temperatures sharply after sunset; carry a windproof shell and thermal layer.</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Sample Itinerary -->
+            <article class="rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Sample Day-by-Day Route</h2>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-body text-label-sm">Illustrative Plan</span>
+              </div>
+              <ol id="ddItinerary" class="flex flex-col gap-gutter-sm">
+                <!-- Populated via JS -->
+              </ol>
+            </article>
+
+          </div>
+
+          <!-- Right Sidebar: Action Cards -->
+          <aside class="lg:col-span-4 flex flex-col gap-gutter-lg">
+
+            <!-- Plan Budget Card -->
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+                </span>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Estimate Your Budget</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Customize transport &amp; stay</p>
+                </div>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant">
+                See how travelling solo vs. with friends changes your per-person cost for this route.
+              </p>
+              <a href="../trailmate-budget-planner/TrailMateBudgetPlanner.html" class="inline-flex items-center justify-center gap-2 px-gutter-md py-3 rounded-md bg-primary text-on-primary hover:bg-primary-container font-body text-label-lg">
+                <span>Open Budget Planner</span>
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <!-- Gear Checklist Card -->
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-10 h-10 rounded-md bg-secondary text-on-secondary flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">backpack</span>
+                </span>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Trail-Specific Gear</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Key items to pack first</p>
+                </div>
+              </div>
+              <ul id="ddGearList" class="flex flex-col gap-2 text-body-sm text-on-surface-variant">
+                <!-- Populated via JS -->
+              </ul>
+              <a href="../trailmate-checklist/TrailMateChecklist.html" class="inline-flex items-center justify-center gap-2 px-gutter-md py-3 rounded-md bg-secondary text-on-secondary hover:opacity-90 font-body text-label-lg">
+                <span>Open Full Checklist</span>
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">checklist</span>
+              </a>
+            </div>
+
+            <!-- Sample Community Note -->
+            <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="self-start px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-body text-label-sm">Sample Note (Demo Data)</span>
+              <p id="ddQuote" class="font-body text-body-sm text-on-surface italic">
+                “Starting early each morning gave us crystal-clear Kanchenjunga views before afternoon clouds rolled in.”
+              </p>
+              <span id="ddAuthor" class="font-body text-label-sm text-on-surface-variant">— @meera_walks (Sample)</span>
+            </div>
+
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-deep-charcoal text-warm-cream border-t border-outline/30">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-outline/30">
+          <div class="md:col-span-5 flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 19L9.5 7L14 14L17 10L21 19H3Z"></path>
+                </svg>
+              </span>
+              <span class="font-headline text-headline-sm text-on-primary">TrailMate</span>
+            </div>
+            <p class="font-body text-body-md text-earthy-beige max-w-sm">
+              A beginner-friendly outdoor adventure guide, backpacking preparation hub, and destination discovery platform for exploring India&#39;s trails with confidence.
+            </p>
+            <p class="font-body text-label-lg text-secondary pt-1">
+              Explore More. Prepare Better. Travel Smarter.
+            </p>
+          </div>
+
+          <div class="md:col-span-3 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Platform</h3>
+            <a href="../trailmate-home/TrailMateHome.html#explore" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Explore Destinations</a>
+            <a href="../trailmate-home/TrailMateHome.html#start-here" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Trekking Guides</a>
+            <a href="../trailmate-checklist/TrailMateChecklist.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Backpacking Checklist</a>
+            <a href="../trailmate-budget-planner/TrailMateBudgetPlanner.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Budget Planner</a>
+            <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Community</a>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Company</h3>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">About Us</a>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Contact</a>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Privacy Policy</a>
+            <a href="../trailmate-home/TrailMateHome.html" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Terms and Conditions</a>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <h3 class="font-body text-label-lg text-on-primary mb-1">Follow</h3>
+            <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Instagram (Soon)</a>
+            <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">YouTube (Soon)</a>
+            <a href="../trailmate-home/TrailMateHome.html#community" class="font-body text-body-sm text-earthy-beige hover:text-on-primary">Journal (Soon)</a>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-sm text-earthy-beige">
+          <p>© 2026 TrailMate. Demonstration build — illustrative data for preview.</p>
+          <p>Ready for Supabase integration (accounts, saved trips, community uploads).</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script data-stitch-original-script="c8953f13da060c53===../../images/dest_sandakphu.jpg|||c134d28b04846393===../../images/dest_triund.jpg|||6fc1ccbb76eaf55f===../../images/dest_kedarkantha.jpg|||a50812ebc8cfe068===../../images/dest_goechala.jpg">
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.hasAttribute('hidden');
+      if (isHidden) {
+        mobileMenu.removeAttribute('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        mobileMenu.setAttribute('hidden', '');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    const TRAILS = {
+      sandakphu: {
+        name: 'Sandakphu',
+        state: 'West Bengal',
+        difficulty: 'Moderate',
+        budget: '~₹9,500*',
+        duration: '6 Days',
+        altitude: '3,636 m (11,929 ft)',
+        season: 'Mar–May, Oct–Dec',
+        hub: 'Manebhanjan / NJP',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDNzWaXhiRNr63wbHlbS2GJsL8Dx51WomTlv0KPgChpB9LFT0UMWlJOFWLmL5gN9pBslq5nSUbUmZsbD5g6O862izi6CJyJur71kSbQ2IMHwKUISE2jVW9NGwAWs9Wxe_JuuAAvD1trKrLNuoFoEOUU_tZTzWOSsBib2BW_ni9Hkf58JbbbdrzURfA-8FYLlHbo3zkWYKAIW1hmAnXeB7d_x4OHU0iZwPT6NxlsPqNGe0iM5RWRVOIJ_w',
+        subtitle: 'A classic Himalayan ridge trek offering panoramic views of four of the world\'s five highest peaks, with cozy village teahouses along the way.',
+        overview: 'Sandakphu follows a well-defined ridge trail through Singalila National Park. Because warm homestays and teahouses exist at every stage, first-time trekkers do not have to carry heavy tents or cooking gear.',
+        permits: 'Singalila National Park entry ticket and valid photo ID required at the Manebhanjan checkpost.',
+        safety: 'Ridge winds drop temperatures sharply after sunset; carry a windproof shell and thermal layer.',
+        itinerary: [
+          'Day 1: Arrive at Manebhanjan and hike to Tumling (2,970 m)',
+          'Day 2: Tumling to Kalipokhri through bamboo and rhododendron forests',
+          'Day 3: Kalipokhri to Sandakphu summit ridge (3,636 m)',
+          'Day 4: Sunrise over Kanchenjunga & Everest, descend to Srikhola',
+          'Day 5–6: Return to Sepi / NJP railhead'
+        ],
+        gear: ['Broken-in trekking shoes', 'Windproof outer shell', 'Warm fleece & thermals', 'Headlamp for sunrise walks'],
+        quote: '“Staying in village homestays meant I didn’t need heavy camping gear. Starting early gave us crystal-clear Kanchenjunga views.”',
+        author: '— @meera_walks (Sample)'
+      },
+      triund: {
+        name: 'Triund',
+        state: 'Himachal Pradesh',
+        difficulty: 'Easy',
+        budget: '~₹4,500*',
+        duration: '2 Days',
+        altitude: '2,850 m (9,350 ft)',
+        season: 'Mar–Jun, Sep–Nov',
+        hub: 'McLeod Ganj / Dharamshala',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCx3VTsMYOwCMJTJK1K48BZsx8fa_gyIHxt-R4FFUQRH3y-5HBBNfqcPRv8yje8VRjdj-KgQ70rtplyOZL3G0u-AWKpfUZgzOHErz7m-dX-zcH2NFrO3M2Yk1a8TliCL6A2XEmkwN1w8XulPVG1-TuiV3lqu79Xwhb8OYN6i0cDOxqnUuKtwuMZ11eLB4wIMPqZPyiL_5nN4oV6lJeO8Gt09ztm4bIVo_HHDezhQZboiRqlpy94',
+        subtitle: 'One of India\'s most accessible beginner ridge treks, rising above McLeod Ganj to face the dramatic Dhauladhar wall.',
+        overview: 'With a clear stone-paved trail and tea stalls along the ascent, Triund is an ideal first overnight trek for students and solo travellers.',
+        permits: 'Forest checkpost registration at Galu Devi temple; check local camping rules before pitching tents.',
+        safety: 'Even in summer, ridge nights get chilly—pack a warm fleece and headlamp.',
+        itinerary: [
+          'Day 1: Morning ascent from Galu Devi to Triund ridge (4–5 hrs)',
+          'Day 2: Sunrise over Dhauladhar peaks and descent to McLeod Ganj'
+        ],
+        gear: ['Daypack (30L)', 'Grip trekking shoes', 'Fleece & rain shell', '2L water bottle'],
+        quote: '“I underestimated how cold it gets at night on the ridge. Carrying an extra thermal layer would have helped.”',
+        author: '— @aarav_trails (Sample)'
+      },
+      kedarkantha: {
+        name: 'Kedarkantha',
+        state: 'Uttarakhand',
+        difficulty: 'Easy',
+        budget: '~₹7,800*',
+        duration: '5 Days',
+        altitude: '3,810 m (12,500 ft)',
+        season: 'Dec–Apr',
+        hub: 'Sankri / Dehradun',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrBokflA5AC57IEe7nn0wYLEtHZzl7eeeyUpUgjgpRBSAhnrg1TDAc2ePPoT6KS3szPGMl_VbcqNXQ8pPSuAGKTI0gnzL1uNoMEuTADpEOA0or-n5tbqEFPL3ZDBvAbqp-G4xICoeflDk7cFvFSlpVggzTJkITnzzZ66yOfYln_rAIdp4-iykNOoM076b_sWsYnkXsxCw8arn_64YW1C_Jy520_lDxNA3CCJPI42Z3_Fp3tjnhNRKuf4swQ',
+        subtitle: 'A beloved beginner winter snow trek winding through pine forests and frozen clearings to a 360-degree summit.',
+        overview: 'Gradual daily elevation gain and well-supported base camps at Sankri make Kedarkantha a great introduction to winter trekking.',
+        permits: 'Govind Wildlife Sanctuary forest permit obtained at Sankri.',
+        safety: 'Microspikes and waterproof gloves are essential during winter snow months.',
+        itinerary: [
+          'Day 1: Drive from Dehradun to Sankri base village',
+          'Day 2: Sankri to Juda Ka Talab frozen lake camp',
+          'Day 3: Trek to Kedarkantha Base Camp',
+          'Day 4: Pre-dawn summit push and descend to Hargaon',
+          'Day 5: Return to Sankri and Dehradun'
+        ],
+        gear: ['Waterproof snow boots', 'Down jacket & thermals', 'Microspikes & gaiters', 'UV sunglasses'],
+        quote: '“Renting microspikes in Sankri saved me money as a student, and breaking in my shoes early prevented blisters.”',
+        author: '— @rohan_solo (Sample)'
+      },
+      goechala: {
+        name: 'Goechala',
+        state: 'Sikkim',
+        difficulty: 'Challenging',
+        budget: '~₹18,500*',
+        duration: '10 Days',
+        altitude: '4,940 m (16,207 ft)',
+        season: 'Apr–May, Oct–Nov',
+        hub: 'Yuksom / NJP',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDVWKt1faGQ9t4e8wlZsgZ9FusS5vyfkjpqjCWZUj8t8fffq0w2gjdNoqNoKbBwMvFvgYK8-ylwCHmdwPeBWZKUq_87_ucnhPZbvhjysQBlc9EH88qUdtwRiXQpSewvq59aqCf7B4m-Bp0o-tVXQvlB7xugG9X8S6GexDMEjPLLDcgyv-iWOe29KIbZMYVZCCJbCPcOqcV7dzS4a6vqBfByVXMAEdfHcWtL3_f1D9wWxfj5ta_iBB2i',
+        subtitle: 'A high-altitude expedition deep inside Kanchenjunga National Park for trekkers ready for multi-day endurance.',
+        overview: 'Best attempted after completing at least one 3,500 m+ trek, Goechala rewards patience with towering close-up views of Kanchenjunga.',
+        permits: 'Mandatory Kanchenjunga National Park & Sikkim trekking permits via a registered local operator.',
+        safety: 'Strict acclimatization rest days at Dzongri are critical to prevent altitude sickness.',
+        itinerary: [
+          'Day 1–2: Yuksom to Sachen and Tshoka',
+          'Day 3–4: Tshoka to Dzongri + acclimatization day',
+          'Day 5–7: Thansing, Lamuney, and Goechala Viewpoint 1',
+          'Day 8–10: Return descent to Yuksom'
+        ],
+        gear: ['50–60L backpack', 'Sub-zero sleeping bag', 'Trekking poles', 'High-altitude first-aid'],
+        quote: '“Taking the acclimatization day at Dzongri seriously made the summit morning feel manageable.”',
+        author: '— @neha_peaks (Sample)'
+      }
+    };
+
+    let currentKey = 'sandakphu';
+
+    function renderTrail(key) {
+      currentKey = key;
+      const t = TRAILS[key] || TRAILS.sandakphu;
+
+      document.getElementById('ddHeroImg').src = t.image;
+      document.getElementById('ddHeroImg').alt = `${t.name} landscape`;
+      document.getElementById('ddState').textContent = t.state;
+      document.getElementById('ddDifficulty').textContent = t.difficulty;
+      document.getElementById('ddTitle').textContent = t.name;
+      document.getElementById('ddSubtitle').textContent = t.subtitle;
+      document.getElementById('ddBudget').textContent = t.budget;
+      document.getElementById('ddDuration').textContent = t.duration;
+      document.getElementById('ddAltitude').textContent = t.altitude;
+      document.getElementById('ddSeason').textContent = t.season;
+      document.getElementById('ddHub').textContent = t.hub;
+      document.getElementById('ddOverview').textContent = t.overview;
+      document.getElementById('ddPermits').textContent = t.permits;
+      document.getElementById('ddSafety').textContent = t.safety;
+      document.getElementById('ddQuote').textContent = t.quote;
+      document.getElementById('ddAuthor').textContent = t.author;
+
+      document.getElementById('ddItinerary').innerHTML = t.itinerary.map((step, idx) => `
+        <li class="flex items-start gap-3 p-3 rounded-md bg-surface-container-low border border-outline-variant/60">
+          <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-mono text-label-sm flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span class="font-body text-body-md text-on-surface">${step}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('ddGearList').innerHTML = t.gear.map((g) => `
+        <li class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-base" aria-hidden="true">check_circle</span>
+          <span>${g}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('destSwitcher').innerHTML = Object.keys(TRAILS).map((k) => {
+        const active = k === currentKey;
+        return `<button type="button" data-trail="${k}" class="trail-switch px-3 py-1 rounded-full font-body text-label-sm border transition-colors ${active ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:border-primary'}">${TRAILS[k].name}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.trail-switch').forEach((btn) => {
+        btn.addEventListener('click', () => renderTrail(btn.getAttribute('data-trail')));
+      });
+    }
+
+    renderTrail('sandakphu');
+  </script>
+
+
+</body></html>
