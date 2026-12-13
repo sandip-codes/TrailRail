@@ -1,11 +1,12 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CHECKLIST_CATEGORIES,
   CTA_MOUNTAINS_IMAGE,
   DESTINATIONS,
   DESTINATIONS_BY_ID,
   GALLERY_PHOTOS,
-  HERO_IMAGE,
+  HERO_SUNRISE_POSTER,
+  HERO_SUNRISE_VIDEO,
   TRAVEL_MONTHS,
   formatINR,
   type ChecklistCategory,
@@ -16,6 +17,7 @@ import {
   type RouteName,
 } from '../data/trailData';
 import { TrailImage } from '../components/TrailImage';
+import { trackFeatureEvent } from '../services/analyticsService';
 
 interface HomePageProps {
   checklistItems: ChecklistItem[];
@@ -69,6 +71,31 @@ export function HomePage({
   const [activeMonth, setActiveMonth] = useState<string>('Oct');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  // Hero sunset video playback & reduced-motion / fallback state
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const videoEl = heroVideoRef.current;
+    if (!videoEl || prefersReducedMotion || videoError) return;
+    videoEl.muted = true;
+    videoEl.defaultMuted = true;
+    void videoEl.play().catch(() => {
+      // Browser autoplay restriction: keep poster/fallback visible seamlessly
+    });
+  }, [prefersReducedMotion, videoError]);
+
   const creatorEmail = 'connect.sandipbiswas@gmail.com';
 
   const handleCopyEmail = async () => {
@@ -99,6 +126,13 @@ export function HomePage({
 
   const handleHeroSearch = (e: FormEvent) => {
     e.preventDefault();
+    if (searchQuery.trim()) {
+      trackFeatureEvent('destination_search', {
+        route: 'home',
+        detail: searchQuery.trim().slice(0, 60),
+        cooldownMs: 4000,
+      });
+    }
     scrollToSection('explore');
   };
 
@@ -207,15 +241,47 @@ export function HomePage({
   return (
     <main className="flex-1">
       {/* 1. HERO SECTION */}
-      <section id="home" className="relative overflow-hidden bg-deep-charcoal">
+      <section
+        id="home"
+        className="relative overflow-hidden bg-deep-charcoal min-h-screen min-h-[100svh] flex items-center"
+      >
         <TrailImage
-          src={HERO_IMAGE}
-          alt="A solo backpacker walking along a sunlit Himalayan mountain ridge trail"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          src={HERO_SUNRISE_POSTER}
+          alt="Majestic snow-covered Himalayan mountain peaks at golden sunrise with drifting valley clouds"
+          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
         />
-        <div className="absolute inset-0 bg-deep-charcoal/60" aria-hidden="true" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-20 md:py-28 flex flex-col items-start gap-gutter-lg">
+        {!prefersReducedMotion && !videoError && (
+          <video
+            ref={heroVideoRef}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster={HERO_SUNRISE_POSTER}
+            aria-hidden="true"
+            onLoadedData={() => setVideoReady(true)}
+            onCanPlay={() => setVideoReady(true)}
+            onError={() => setVideoError(true)}
+            className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none transition-opacity duration-700 ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <source src={HERO_SUNRISE_VIDEO} type="video/mp4" />
+          </video>
+        )}
+
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-deep-charcoal/75 via-deep-charcoal/45 to-deep-charcoal/25"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-b from-deep-charcoal/40 via-transparent to-deep-charcoal/65"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 md:py-24 flex flex-col items-start gap-gutter-lg">
           <div className="max-w-3xl flex flex-col gap-gutter-md">
             <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-on-primary text-balance">
               time to getting busy to{' '}
@@ -225,8 +291,16 @@ export function HomePage({
                 className="inline-block h-[2.3em] w-[2.3em] object-contain align-middle -my-[0.6em] -ml-[0.02em] -mr-[0.35em] -translate-y-[0.28em] brightness-125 contrast-110 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] select-none"
               />
             </h1>
-            <p className="font-headline text-headline-sm md:text-headline-md text-secondary text-balance">
-              Your First Adventure Starts Here.
+            <p className="font-headline text-headline-sm md:text-headline-md text-secondary leading-relaxed text-balance">
+              Do{' '}
+              <span className="inline-block bg-[#C09366] text-white px-2.5 py-0.5 rounded-md leading-snug animate-trekking-shake">
+                TREKKING
+              </span>{' '}
+              ! DARR ki maa ki{' '}
+              <span className="inline-block bg-[#C09366] text-white px-2.5 py-0.5 rounded-md leading-snug">
+                ASHIRWAD
+              </span>{' '}
+              se
             </p>
             <p className="font-body text-body-lg text-warm-cream max-w-2xl text-pretty">
               Discover incredible places, prepare your backpack, plan your budget, and learn from
@@ -1291,10 +1365,10 @@ export function HomePage({
           <div className="rounded-lg bg-surface-container-lowest border border-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-4 relative bg-surface-container min-h-[320px] sm:min-h-[380px] lg:min-h-[340px]">
               <TrailImage
-                src="/assets/aistudio/eb6be8be-8731-46ab-a02e-e975a1cd83cf_fb89f02d.jpeg"
+                src="/assets/aistudio/IMG_4143_bc8058fa.PNG"
                 alt="Portrait of Sandip Biswas, creator of TrailRail"
                 fallbackLabel="Sandip Biswas"
-                className="w-full h-80 sm:h-96 lg:absolute lg:inset-0 lg:h-full object-cover object-[50%_20%]"
+                className="w-full h-80 sm:h-96 lg:absolute lg:inset-0 lg:h-full object-cover object-center"
               />
             </div>
 

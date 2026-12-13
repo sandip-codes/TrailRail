@@ -1,0 +1,1014 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0 / Phase 4: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Hardened Helpers
+    // ---------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isMapAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'connect.sandipbiswas@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidHandle(handle) {
+      return handle is string
+        && handle.size() >= 2
+        && handle.size() <= 40
+        && handle.matches('^@[a-z0-9_]+$');
+    }
+
+    function isSafeImageString(val, maxLen, allowEmpty) {
+      return val is string
+        && val.size() <= maxLen
+        && (
+          (allowEmpty && val.size() == 0)
+          || (val.size() >= 8 && val[0:8] == '/assets/')
+          || (val.size() >= 8 && val[0:8] == 'https://')
+          || (val.size() >= 23 && val[0:23] == 'data:image/jpeg;base64,')
+          || (val.size() >= 22 && val[0:22] == 'data:image/png;base64,')
+          || (val.size() >= 23 && val[0:23] == 'data:image/webp;base64,')
+        );
+    }
+
+    function isSafeHttpsOrEmpty(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (val.size() == 0 || (val.size() >= 8 && val[0:8] == 'https://'));
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprints (synchronized with firebase-blueprint.json)
+    // ---------------------------------------------------------
+    function hasExactPublicProfileKeys(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'handle', 'avatarUrl', 'tagline',
+          'city', 'state', 'country', 'showProfilePublicly', 'showLocation',
+          'joinedAt', 'completedCount', 'savedCount', 'checklistCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'handle', 'avatarUrl', 'tagline',
+          'city', 'state', 'country', 'showProfilePublicly', 'showLocation',
+          'joinedAt', 'completedCount', 'savedCount', 'checklistCount',
+          'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidUserPublicProfile(data) {
+      return isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && isValidHandle(data.handle)
+        && isSafeImageString(data.avatarUrl, 80000, true)
+        && data.tagline is string && data.tagline.size() <= 180
+        && data.city is string && data.city.size() <= 50
+        && data.state is string && data.state.size() <= 50
+        && data.country is string && data.country.size() <= 50
+        && data.showProfilePublicly is bool
+        && data.showLocation is bool
+        && (data.showLocation == true || (data.city.size() == 0 && data.state.size() == 0 && data.country.size() == 0))
+        && data.joinedAt is string && data.joinedAt.size() >= 1 && data.joinedAt.size() <= 30
+        && data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 9999
+        && data.savedCount is int && data.savedCount >= 0 && data.savedCount <= 9999
+        && data.checklistCount is int && data.checklistCount >= 0 && data.checklistCount <= 9999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactPrivateInfoKeys(data) {
+      return data.keys().hasAll(['ownerId', 'email', 'city', 'state', 'country', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'city', 'state', 'country', 'createdAt', 'updatedAt']);
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return isValidId(data.ownerId)
+        && data.email is string && data.email.size() <= 160
+        && data.city is string && data.city.size() <= 50
+        && data.state is string && data.state.size() <= 50
+        && data.country is string && data.country.size() <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactBucketItemKeys(data) {
+      return data.keys().hasAll([
+          'ownerId', 'destId', 'name', 'location', 'category',
+          'difficulty', 'status', 'targetDate', 'notes', 'image',
+          'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'destId', 'name', 'location', 'category',
+          'difficulty', 'status', 'targetDate', 'notes', 'image',
+          'sortOrder', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidBucketItem(data) {
+      return isValidId(data.ownerId)
+        && data.destId is string && data.destId.size() <= 40
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.location is string && data.location.size() <= 100
+        && data.category in ['Trek', 'Destination', 'Hiking Route', 'Weekend Camp']
+        && data.difficulty in ['Easy', 'Moderate', 'Challenging']
+        && data.status in ['saved', 'planned', 'completed']
+        && data.targetDate is string && data.targetDate.size() <= 40
+        && data.notes is string && data.notes.size() <= 250
+        && isSafeImageString(data.image, 250000, true)
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChecklistItemMap(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'name', 'category', 'packed', 'quantity', 'notes'])
+        && item.keys().hasOnly(['id', 'name', 'category', 'packed', 'quantity', 'notes', 'custom'])
+        && item.id is int
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 120
+        && item.category is string && item.category.size() >= 1 && item.category.size() <= 40
+        && item.packed is bool
+        && item.quantity is int && item.quantity >= 1 && item.quantity <= 99
+        && item.notes is string && item.notes.size() <= 120
+        && (!('custom' in item) || item.custom is bool);
+    }
+
+    function hasExactChecklistKeys(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'destId', 'templateKey', 'targetDate',
+          'notes', 'items', 'packedCount', 'totalCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'destId', 'templateKey', 'targetDate',
+          'notes', 'items', 'packedCount', 'totalCount', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidChecklist(data) {
+      return isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.destId is string && data.destId.size() <= 40
+        && data.templateKey in ['standard', 'winter', 'weekend']
+        && data.targetDate is string && data.targetDate.size() <= 40
+        && data.notes is string && data.notes.size() <= 200
+        && data.items is list
+        && data.items.size() <= 150
+        && (data.items.size() == 0 || isValidChecklistItemMap(data.items[0]))
+        && data.packedCount is int && data.packedCount >= 0 && data.packedCount <= 150
+        && data.totalCount is int && data.totalCount >= 0 && data.totalCount <= 150
+        && data.packedCount <= data.totalCount
+        && data.totalCount == data.items.size()
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactPostKeys(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'handle', 'authorAvatar', 'title',
+          'destId', 'dest', 'state', 'date', 'spend', 'rating',
+          'image', 'quote', 'likesCount', 'commentsCount', 'visibility',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'authorName', 'handle', 'authorAvatar', 'title',
+          'destId', 'dest', 'state', 'date', 'spend', 'rating',
+          'image', 'quote', 'likesCount', 'commentsCount', 'visibility',
+          'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidPost(data) {
+      return isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+        && isValidHandle(data.handle)
+        && isSafeImageString(data.authorAvatar, 80000, true)
+        && data.title is string && data.title.size() <= 100
+        && isValidId(data.destId) && data.destId.size() <= 40
+        && data.dest is string && data.dest.size() >= 1 && data.dest.size() <= 100
+        && data.state in ['West Bengal', 'Sikkim', 'Himachal Pradesh', 'Uttarakhand', 'Other']
+        && data.date is string && data.date.size() >= 1 && data.date.size() <= 40
+        && data.spend is string && data.spend.size() <= 20
+        && data.rating is string && data.rating.size() >= 1 && data.rating.size() <= 10
+        && isSafeImageString(data.image, 250000, false)
+        && data.quote is string && data.quote.size() >= 1 && data.quote.size() <= 1500
+        && data.likesCount is int && data.likesCount >= 0 && data.likesCount <= 1000000
+        && data.commentsCount is int && data.commentsCount >= 0 && data.commentsCount <= 1000000
+        && data.visibility == 'public'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactLikeKeys(data) {
+      return data.keys().hasAll(['userId', 'postId', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'postId', 'createdAt']);
+    }
+
+    function isValidLike(data) {
+      return isValidId(data.userId)
+        && isValidId(data.postId)
+        && data.createdAt is timestamp;
+    }
+
+    function hasExactCommentKeys(data) {
+      return data.keys().hasAll([
+          'postId', 'authorId', 'authorName', 'authorHandle',
+          'authorAvatar', 'text', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'postId', 'authorId', 'authorName', 'authorHandle',
+          'authorAvatar', 'text', 'createdAt'
+        ]);
+    }
+
+    function isValidComment(data) {
+      return isValidId(data.postId)
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+        && isValidHandle(data.authorHandle)
+        && isSafeImageString(data.authorAvatar, 80000, true)
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    function hasExactTrailMapKeys(data) {
+      return data.keys().hasAll([
+          'destinationId', 'name', 'region', 'state', 'routeType', 'difficulty',
+          'typicalDuration', 'documentedDistanceKm', 'verificationLevel', 'trailStatus',
+          'published', 'isCustomDestination', 'dataSource', 'lastVerifiedDate',
+          'detailsJson', 'checkpointsJson', 'trackPointsJson', 'featuresJson',
+          'customIllustrationUrl', 'customPdfGuideUrl', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'destinationId', 'name', 'region', 'state', 'routeType', 'difficulty',
+          'typicalDuration', 'documentedDistanceKm', 'verificationLevel', 'trailStatus',
+          'published', 'isCustomDestination', 'dataSource', 'lastVerifiedDate',
+          'detailsJson', 'checkpointsJson', 'trackPointsJson', 'featuresJson',
+          'customIllustrationUrl', 'customPdfGuideUrl', 'updatedBy', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidTrailMap(data) {
+      return isValidId(data.destinationId) && data.destinationId.size() <= 40
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.region is string && data.region.size() <= 120
+        && data.state in ['West Bengal', 'Sikkim', 'Himachal Pradesh', 'Uttarakhand', 'Other']
+        && data.routeType in ['Point-to-Point', 'Out-and-Back', 'Loop']
+        && data.difficulty in ['Easy', 'Moderate', 'Difficult', 'Very Difficult']
+        && data.typicalDuration is string && data.typicalDuration.size() <= 80
+        && data.documentedDistanceKm is number && data.documentedDistanceKm >= -1 && data.documentedDistanceKm <= 2000
+        && data.verificationLevel in ['verified_gpx', 'reference_waypoints', 'unverified']
+        && data.trailStatus in ['advisory_required', 'caution', 'closed', 'maintenance']
+        && data.published is bool
+        && data.isCustomDestination is bool
+        && data.dataSource is string && data.dataSource.size() >= 1 && data.dataSource.size() <= 240
+        && data.lastVerifiedDate is string && data.lastVerifiedDate.size() >= 1 && data.lastVerifiedDate.size() <= 20
+        && data.detailsJson is string && data.detailsJson.size() >= 2 && data.detailsJson.size() <= 20000
+        && data.checkpointsJson is string && data.checkpointsJson.size() >= 2 && data.checkpointsJson.size() <= 180000
+        && data.trackPointsJson is string && data.trackPointsJson.size() >= 2 && data.trackPointsJson.size() <= 95000
+        && data.featuresJson is string && data.featuresJson.size() >= 2 && data.featuresJson.size() <= 20000
+        && isSafeImageString(data.customIllustrationUrl, 240000, true)
+        && isSafeHttpsOrEmpty(data.customPdfGuideUrl, 2048)
+        && isValidId(data.updatedBy) && data.updatedBy == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactTrailReportKeys(data) {
+      return data.keys().hasAll([
+          'routeId', 'destinationName', 'authorId', 'authorName', 'authorHandle',
+          'reportType', 'checkpointName', 'observedDate', 'summary', 'photoUrl',
+          'status', 'moderatorNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'routeId', 'destinationName', 'authorId', 'authorName', 'authorHandle',
+          'reportType', 'checkpointName', 'observedDate', 'summary', 'photoUrl',
+          'status', 'moderatorNote', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidTrailReport(data) {
+      return isValidId(data.routeId)
+        && data.destinationName is string && data.destinationName.size() >= 1 && data.destinationName.size() <= 100
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+        && isValidHandle(data.authorHandle)
+        && data.reportType in ['condition', 'closure', 'damage', 'weather', 'checkpoint', 'photo']
+        && data.checkpointName is string && data.checkpointName.size() <= 80
+        && data.observedDate is string && data.observedDate.size() >= 1 && data.observedDate.size() <= 20
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 600
+        && isSafeImageString(data.photoUrl, 225000, true)
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.moderatorNote is string && data.moderatorNote.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /users/{userId} (Public-safe Explorer Profile)
+    // ---------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId)
+        && (isOwner(userId) || existing().showProfilePublicly == true);
+
+      allow list: if isSignedIn()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && hasExactPublicProfileKeys(incoming())
+        && isValidUserPublicProfile(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidUserPublicProfile(incoming())
+        && hasExactPublicProfileKeys(incoming())
+        && isValidId(userId)
+        && isOwner(userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().joinedAt == existing().joinedAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit profile fields and privacy
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'handle', 'avatarUrl', 'tagline',
+            'city', 'state', 'country', 'showProfilePublicly', 'showLocation', 'updatedAt'
+          ])
+          // Action: Sync profile summary counters
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'completedCount', 'savedCount', 'checklistCount', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId);
+
+      // Subcollection: /users/{userId}/private/{docId} (Owner-only PII)
+      match /private/{docId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && hasExactPrivateInfoKeys(incoming())
+          && isValidUserPrivateInfo(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedUser()
+          && isValidUserPrivateInfo(incoming())
+          && hasExactPrivateInfoKeys(incoming())
+          && isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'city', 'state', 'country', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId);
+      }
+
+      // Subcollection: /users/{userId}/bucketList/{itemId}
+      match /bucketList/{itemId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && hasExactBucketItemKeys(incoming())
+          && isValidBucketItem(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow update: if isVerifiedUser()
+          && isValidBucketItem(incoming())
+          && hasExactBucketItemKeys(incoming())
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Update status
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            // Action: Update notes, target date, name, or location
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'targetDate', 'notes', 'name', 'location', 'updatedAt'
+            ])
+            // Action: Reorder priority
+            || incoming().diff(existing()).affectedKeys().hasOnly(['sortOrder', 'updatedAt'])
+          )
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Subcollection: /users/{userId}/checklists/{checklistId}
+      match /checklists/{checklistId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(checklistId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(checklistId)
+          && isOwner(userId)
+          && hasExactChecklistKeys(incoming())
+          && isValidChecklist(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow update: if isVerifiedUser()
+          && isValidChecklist(incoming())
+          && hasExactChecklistKeys(incoming())
+          && isValidId(userId)
+          && isValidId(checklistId)
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit trek checklist metadata
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'targetDate', 'notes', 'updatedAt'
+            ])
+            // Action: Update gear items / apply template
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'items', 'packedCount', 'totalCount', 'templateKey', 'updatedAt'
+            ])
+          )
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(checklistId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /posts/{postId} (Public Community Posts)
+    // ---------------------------------------------------------
+    match /posts/{postId} {
+      allow get: if isValidId(postId) && existing().visibility == 'public';
+
+      allow list: if existing().visibility == 'public';
+
+      allow create: if isVerifiedUser()
+        && isValidId(postId)
+        && hasExactPostKeys(incoming())
+        && isValidPost(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().likesCount == 0
+        && incoming().commentsCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      allow update: if isVerifiedUser()
+        && isValidPost(incoming())
+        && hasExactPostKeys(incoming())
+        && isValidId(postId)
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1 Action: Author edits post content
+          (
+            existing().authorId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'quote', 'date', 'spend', 'rating', 'image', 'updatedAt'
+            ])
+          )
+          // Tier 1 Action: Author syncs display name / handle / avatar
+          || (
+            existing().authorId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'authorName', 'handle', 'authorAvatar', 'updatedAt'
+            ])
+          )
+          // Tier 2 Action: Atomic increment like counter alongside like doc creation
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt'])
+            && incoming().likesCount == existing().likesCount + 1
+            && !exists(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid))
+          )
+          // Tier 2 Action: Atomic decrement like counter alongside like doc deletion
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt'])
+            && existing().likesCount > 0
+            && incoming().likesCount == existing().likesCount - 1
+            && exists(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid))
+          )
+          // Tier 2 Action: Increment comment counter
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount', 'updatedAt'])
+            && incoming().commentsCount == existing().commentsCount + 1
+          )
+          // Tier 2 Action: Decrement comment counter
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount', 'updatedAt'])
+            && existing().commentsCount > 0
+            && incoming().commentsCount == existing().commentsCount - 1
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(postId)
+        && existing().authorId == request.auth.uid;
+
+      // Subcollection: /posts/{postId}/likes/{likeUserId}
+      match /likes/{likeUserId} {
+        allow get: if isValidId(postId)
+          && isValidId(likeUserId)
+          && isOwner(likeUserId);
+
+        allow list: if isSignedIn()
+          && isValidId(postId)
+          && existing().userId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(postId)
+          && isValidId(likeUserId)
+          && likeUserId == request.auth.uid
+          && hasExactLikeKeys(incoming())
+          && isValidLike(incoming())
+          && incoming().userId == request.auth.uid
+          && incoming().postId == postId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && getAfter(/databases/$(database)/documents/posts/$(postId)).data.likesCount
+            == get(/databases/$(database)/documents/posts/$(postId)).data.likesCount + 1;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(postId)
+          && isValidId(likeUserId)
+          && likeUserId == request.auth.uid
+          && existing().userId == request.auth.uid
+          && (
+            !existsAfter(/databases/$(database)/documents/posts/$(postId))
+            || getAfter(/databases/$(database)/documents/posts/$(postId)).data.likesCount
+              == get(/databases/$(database)/documents/posts/$(postId)).data.likesCount - 1
+          );
+      }
+
+      // Subcollection: /posts/{postId}/comments/{commentId}
+      match /comments/{commentId} {
+        allow get: if isValidId(postId)
+          && isValidId(commentId)
+          && existing().postId == postId;
+
+        allow list: if isValidId(postId)
+          && existing().postId == postId;
+
+        allow create: if isVerifiedUser()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && hasExactCommentKeys(incoming())
+          && isValidComment(incoming())
+          && incoming().postId == postId
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && getAfter(/databases/$(database)/documents/posts/$(postId)).data.commentsCount
+            == get(/databases/$(database)/documents/posts/$(postId)).data.commentsCount + 1;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && (
+            existing().authorId == request.auth.uid
+            || get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid
+          )
+          && (
+            !existsAfter(/databases/$(database)/documents/posts/$(postId))
+            || getAfter(/databases/$(database)/documents/posts/$(postId)).data.commentsCount
+              == get(/databases/$(database)/documents/posts/$(postId)).data.commentsCount - 1
+          );
+      }
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /trailMaps/{routeId} (Admin-Managed Trail Maps)
+    // ---------------------------------------------------------
+    match /trailMaps/{routeId} {
+      allow get: if isValidId(routeId)
+        && (existing().published == true || isMapAdmin());
+
+      allow list: if existing().published == true || isMapAdmin();
+
+      allow create: if isMapAdmin()
+        && isValidId(routeId)
+        && hasExactTrailMapKeys(incoming())
+        && isValidTrailMap(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isMapAdmin()
+        && isValidTrailMap(incoming())
+        && hasExactTrailMapKeys(incoming())
+        && isValidId(routeId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'destinationId', 'name', 'region', 'state', 'routeType', 'difficulty',
+          'typicalDuration', 'documentedDistanceKm', 'verificationLevel', 'trailStatus',
+          'published', 'isCustomDestination', 'dataSource', 'lastVerifiedDate',
+          'detailsJson', 'checkpointsJson', 'trackPointsJson', 'featuresJson',
+          'customIllustrationUrl', 'customPdfGuideUrl', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isMapAdmin()
+        && isValidId(routeId);
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /trailReports/{reportId} (Moderated Community Reports)
+    // ---------------------------------------------------------
+    match /trailReports/{reportId} {
+      allow get: if isValidId(reportId)
+        && (
+          existing().status == 'approved'
+          || isOwner(existing().authorId)
+          || isMapAdmin()
+        );
+
+      allow list: if existing().status == 'approved'
+        || (isSignedIn() && existing().authorId == request.auth.uid)
+        || isMapAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && hasExactTrailReportKeys(incoming())
+        && isValidTrailReport(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().moderatorNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isMapAdmin()
+        && isValidTrailReport(incoming())
+        && hasExactTrailReportKeys(incoming())
+        && isValidId(reportId)
+        && incoming().authorId == existing().authorId
+        && incoming().routeId == existing().routeId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'moderatorNote', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(reportId)
+        && (existing().authorId == request.auth.uid || isMapAdmin());
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprints: Admin User Management & Analytics
+    // ---------------------------------------------------------
+    function hasExactUserAccountKeys(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'email', 'handle', 'avatarUrl',
+          'signupMethod', 'accountStatus', 'lastLoginAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'email', 'handle', 'avatarUrl',
+          'signupMethod', 'accountStatus', 'lastLoginAt', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidUserAccount(data) {
+      return isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && isValidHandle(data.handle)
+        && isSafeImageString(data.avatarUrl, 80000, true)
+        && data.signupMethod in ['google', 'password']
+        && data.accountStatus in ['active', 'suspended']
+        && data.lastLoginAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactAdminNotificationKeys(data) {
+      return data.keys().hasAll([
+          'userId', 'type', 'userName', 'userEmail', 'signupMethod',
+          'registeredAtIso', 'isRead', 'emailSent', 'emailStatus',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'type', 'userName', 'userEmail', 'signupMethod',
+          'registeredAtIso', 'isRead', 'emailSent', 'emailStatus',
+          'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidAdminNotification(data) {
+      return isValidId(data.userId)
+        && data.type == 'new_registration'
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 60
+        && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 160
+        && data.signupMethod in ['google', 'password']
+        && data.registeredAtIso is string && data.registeredAtIso.size() >= 10 && data.registeredAtIso.size() <= 40
+        && data.isRead is bool
+        && data.emailSent is bool
+        && data.emailStatus in ['sent', 'not_configured', 'skipped', 'error']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactAnalyticsEventKeys(data) {
+      return data.keys().hasAll(['actorUid', 'eventName', 'destId', 'route', 'dayKey', 'createdAt'])
+        && data.keys().hasOnly(['actorUid', 'eventName', 'destId', 'route', 'dayKey', 'createdAt']);
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return isValidId(data.actorUid)
+        && data.eventName in [
+          'destination_search',
+          'destination_view',
+          'trail_map_view',
+          'trail_map_download',
+          'checklist_interaction',
+          'budget_calculator_use',
+          'maku_interaction',
+          'trip_planner_use',
+          'weather_section_view'
+        ]
+        && data.destId is string && data.destId.size() <= 60
+        && data.route is string && data.route.size() >= 1 && data.route.size() <= 40
+        && data.dayKey is string && data.dayKey.size() == 10 && data.dayKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.createdAt is timestamp;
+    }
+
+    function hasExactSharedChecklistKeys(data) {
+      return data.keys().hasAll([
+          'ownerId', 'sourceChecklistId', 'title', 'targetDate', 'notes',
+          'sharedAtIso', 'items', 'packedCount', 'totalCount',
+          'completionPct', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'sourceChecklistId', 'title', 'targetDate', 'notes',
+          'sharedAtIso', 'items', 'packedCount', 'totalCount',
+          'completionPct', 'isActive', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidSharedChecklist(data) {
+      return isValidId(data.ownerId)
+        && isValidId(data.sourceChecklistId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.targetDate is string && data.targetDate.size() <= 40
+        && data.notes is string && data.notes.size() <= 200
+        && data.sharedAtIso is string && data.sharedAtIso.size() >= 10 && data.sharedAtIso.size() <= 40
+        && data.items is list
+        && data.items.size() <= 150
+        && (data.items.size() == 0 || isValidChecklistItemMap(data.items[0]))
+        && data.packedCount is int && data.packedCount >= 0 && data.packedCount <= 150
+        && data.totalCount is int && data.totalCount >= 0 && data.totalCount <= 150
+        && data.packedCount <= data.totalCount
+        && data.totalCount == data.items.size()
+        && data.completionPct is int && data.completionPct >= 0 && data.completionPct <= 100
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /userAccounts/{userId} (Admin Directory + Owner Login Sync)
+    // ---------------------------------------------------------
+    match /userAccounts/{userId} {
+      allow get: if isValidId(userId)
+        && (isOwner(userId) || isMapAdmin());
+
+      allow list: if isMapAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && hasExactUserAccountKeys(incoming())
+        && isValidUserAccount(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().accountStatus == 'active'
+        && incoming().lastLoginAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && hasExactUserAccountKeys(incoming())
+        && isValidUserAccount(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().email == existing().email
+        && incoming().signupMethod == existing().signupMethod
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(userId)
+            && incoming().accountStatus == existing().accountStatus
+            && (
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['lastLoginAt', 'updatedAt'])
+                && incoming().lastLoginAt == request.time
+              )
+              || (
+                incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'handle', 'avatarUrl', 'updatedAt'])
+                && incoming().lastLoginAt == existing().lastLoginAt
+              )
+            )
+          )
+          || (
+            isMapAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['accountStatus', 'updatedAt'])
+            && incoming().lastLoginAt == existing().lastLoginAt
+          )
+        );
+
+      allow delete: if isMapAdmin()
+        && isValidId(userId);
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /adminNotifications/{notifId} (Deduplicated Admin Alerts)
+    // ---------------------------------------------------------
+    match /adminNotifications/{notifId} {
+      allow get: if isMapAdmin() && isValidId(notifId);
+
+      allow list: if isMapAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(notifId)
+        && notifId == ('reg_' + request.auth.uid)
+        && !exists(/databases/$(database)/documents/adminNotifications/$(notifId))
+        && hasExactAdminNotificationKeys(incoming())
+        && isValidAdminNotification(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().userEmail == request.auth.token.email
+        && incoming().type == 'new_registration'
+        && incoming().isRead == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isMapAdmin()
+        && isValidId(notifId)
+        && hasExactAdminNotificationKeys(incoming())
+        && isValidAdminNotification(incoming())
+        && incoming().userId == existing().userId
+        && incoming().userEmail == existing().userEmail
+        && incoming().type == existing().type
+        && incoming().signupMethod == existing().signupMethod
+        && incoming().registeredAtIso == existing().registeredAtIso
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'isRead', 'emailSent', 'emailStatus', 'updatedAt'
+        ]);
+
+      allow delete: if isMapAdmin()
+        && isValidId(notifId);
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /analyticsEvents/{eventId} (Member Feature Usage Events)
+    // ---------------------------------------------------------
+    match /analyticsEvents/{eventId} {
+      allow get: if isMapAdmin() && isValidId(eventId);
+
+      allow list: if isMapAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(eventId)
+        && hasExactAnalyticsEventKeys(incoming())
+        && isValidAnalyticsEvent(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isMapAdmin() && isValidId(eventId);
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /sharedChecklists/{shareId} (Public View-Only Shares)
+    // ---------------------------------------------------------
+    match /sharedChecklists/{shareId} {
+      allow get: if isValidId(shareId)
+        && (existing().isActive == true || isOwner(existing().ownerId));
+
+      allow list: if isSignedIn()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(shareId)
+        && hasExactSharedChecklistKeys(incoming())
+        && isValidSharedChecklist(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().isActive == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      allow update: if isVerifiedUser()
+        && isValidSharedChecklist(incoming())
+        && hasExactSharedChecklistKeys(incoming())
+        && isValidId(shareId)
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().sourceChecklistId == existing().sourceChecklistId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'targetDate', 'notes', 'sharedAtIso', 'items',
+          'packedCount', 'totalCount', 'completionPct', 'isActive', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(shareId)
+        && isOwner(existing().ownerId);
+    }
+  }
+}

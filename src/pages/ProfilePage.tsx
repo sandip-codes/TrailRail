@@ -33,7 +33,7 @@ interface ProfilePageProps {
     avatar?: string;
     showProfilePublicly: boolean;
     showLocation: boolean;
-  }) => string | null;
+  }) => Promise<string | null> | string | null;
   onOpenDashboard: (tab?: DashboardTab) => void;
   onSelectDestination: (id: DestinationId) => void;
   onOpenPhoto: (photo: GalleryPhoto) => void;
@@ -127,17 +127,17 @@ export function ProfilePage({
     if (!file) return;
     setPhotoError(null);
     try {
-      const resized = await resizeImageToDataUrl(file, 420, 0.82);
+      const resized = await resizeImageToDataUrl(file, 260, 0.72, 72000);
       setAvatar(resized);
     } catch (err) {
       setPhotoError(err instanceof Error ? err.message : 'Unable to upload photo.');
     }
   };
 
-  const handleSave = (e: FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    const err = onUpdateProfile({
+    const err = await onUpdateProfile({
       displayName,
       handle,
       tagline,
@@ -694,13 +694,13 @@ export function ProfilePage({
                         <span className="material-symbols-outlined text-base" aria-hidden="true">
                           favorite
                         </span>
-                        {post.likes?.length ?? 0}
+                        {post.likesCount ?? post.likes?.length ?? 0}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <span className="material-symbols-outlined text-base" aria-hidden="true">
                           chat_bubble
                         </span>
-                        {post.comments?.length ?? 0}
+                        {post.commentsCount ?? post.comments?.length ?? 0}
                       </span>
                     </div>
                     <button

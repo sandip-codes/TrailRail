@@ -43,6 +43,7 @@ interface ChecklistPageProps {
   ) => void;
   onRemoveItem: (id: number) => void;
   onSetAllPacked: (packed: boolean) => void;
+  onShareChecklist?: (checklist: TrekChecklist) => void;
   onNavigate: (route: RouteName) => void;
 }
 
@@ -66,6 +67,7 @@ export function ChecklistPage({
   onUpdateItem,
   onRemoveItem,
   onSetAllPacked,
+  onShareChecklist,
   onNavigate,
 }: ChecklistPageProps) {
   const [activeCat, setActiveCat] = useState<ChecklistCategory>('All');
@@ -215,6 +217,18 @@ export function ChecklistPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-gutter-sm">
+              {onShareChecklist && (
+                <button
+                  type="button"
+                  onClick={() => onShareChecklist(activeChecklist)}
+                  className="inline-flex items-center gap-1.5 px-gutter-md py-2.5 rounded-md bg-secondary text-on-secondary hover:opacity-90 transition-opacity font-body text-label-lg whitespace-nowrap cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                    share
+                  </span>
+                  <span>Share My Checklist</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShowNewList((prev) => !prev)}
@@ -572,6 +586,19 @@ export function ChecklistPage({
                 </button>
               </div>
 
+              {onShareChecklist && (
+                <button
+                  type="button"
+                  onClick={() => onShareChecklist(activeChecklist)}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-secondary-container text-on-secondary-container border border-secondary/30 hover:opacity-90 transition-opacity font-body text-label-lg whitespace-nowrap cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                    share
+                  </span>
+                  <span>Share My Checklist</span>
+                </button>
+              )}
+
               <div className="pt-2 border-t border-outline-variant flex flex-col gap-2">
                 <label className="flex flex-col gap-1">
                   <span className="font-body text-label-sm text-on-surface-variant">
@@ -709,8 +736,9 @@ export function ChecklistPage({
                 <span>Add to Checklist</span>
               </button>
               <p className="font-body text-body-sm text-on-surface-variant">
-                Saved automatically in this browser
-                {currentUser ? ` under ${currentUser.handle}` : ''}.
+                {currentUser
+                  ? `Synced automatically to your TrailRail account (${currentUser.handle}).`
+                  : 'Saved locally in this browser. Sign in with Google to sync across devices.'}
               </p>
             </form>
           </div>

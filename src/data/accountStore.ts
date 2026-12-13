@@ -10,7 +10,7 @@ import {
 
 export type ThemeMode = 'light' | 'dark';
 export type AccentPreset = 'forest' | 'cedar' | 'woodland';
-export type DashboardTab = 'overview' | 'bucket-list' | 'checklists' | 'my-posts' | 'profile';
+export type DashboardTab = 'overview' | 'bucket-list' | 'checklists' | 'my-posts' | 'profile' | 'map-manager' | 'admin-console';
 export type BucketStatus = 'saved' | 'planned' | 'completed';
 export type BucketCategory = 'Trek' | 'Destination' | 'Hiking Route' | 'Weekend Camp';
 

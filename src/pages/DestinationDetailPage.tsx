@@ -1,31 +1,95 @@
+import type { ThemeMode, UserProfile } from '../data/accountStore';
 import {
   DESTINATIONS,
   DESTINATIONS_BY_ID,
+  IMAGES,
   type DestinationId,
+  type GalleryPhoto,
   type RouteName,
 } from '../data/trailData';
+import { DEFAULT_TRAIL_MAPS, type TrailMapRecord } from '../data/trailMapsData';
 import { TrailImage } from '../components/TrailImage';
+import { TrailMapsSection } from '../components/maps/TrailMapsSection';
+import { DestinationWeatherSection } from '../components/weather/DestinationWeatherSection';
 
 interface DestinationDetailPageProps {
   destinationId: DestinationId;
+  customRouteId?: string | null;
+  trailMapsByDest: Record<string, TrailMapRecord>;
+  customTrailMaps: TrailMapRecord[];
+  themeMode: ThemeMode;
+  currentUser: UserProfile | null;
+  isAdmin: boolean;
   isSavedInBucket: boolean;
   onToggleBucketDest: (id: DestinationId) => void;
   onSelectDestination: (id: DestinationId) => void;
+  onSelectCustomRoute: (destId: string) => void;
   onNavigate: (route: RouteName, sectionId?: string) => void;
+  onOpenAuth: (mode: 'login' | 'signup') => void;
+  onOpenPhoto: (photo: GalleryPhoto) => void;
+  onOpenAdminMaps: () => void;
   onOpenBudgetWithDest: (id: DestinationId, days?: number) => void;
   onOpenChecklistForDest: (id: DestinationId) => void;
 }
 
 export function DestinationDetailPage({
   destinationId,
+  customRouteId,
+  trailMapsByDest,
+  customTrailMaps,
+  themeMode,
+  currentUser,
+  isAdmin,
   isSavedInBucket,
   onToggleBucketDest,
   onSelectDestination,
+  onSelectCustomRoute,
   onNavigate,
+  onOpenAuth,
+  onOpenPhoto,
+  onOpenAdminMaps,
   onOpenBudgetWithDest,
   onOpenChecklistForDest,
 }: DestinationDetailPageProps) {
-  const trail = DESTINATIONS_BY_ID[destinationId] ?? DESTINATIONS_BY_ID.sandakphu;
+  const activeCustomMap = customRouteId ? trailMapsByDest[customRouteId] ?? null : null;
+  const builtInTrail = DESTINATIONS_BY_ID[destinationId] ?? DESTINATIONS_BY_ID.sandakphu;
+  const activeMapRecord =
+    activeCustomMap ??
+    trailMapsByDest[builtInTrail.id] ??
+    DEFAULT_TRAIL_MAPS[builtInTrail.id] ??
+    DEFAULT_TRAIL_MAPS.sandakphu;
+
+  const trail = activeCustomMap
+    ? {
+        ...builtInTrail,
+        id: builtInTrail.id,
+        name: activeCustomMap.name,
+        shortName: activeCustomMap.name,
+        state: activeCustomMap.state,
+        difficulty: activeCustomMap.difficulty,
+        subtitle: `${activeCustomMap.region}${activeCustomMap.region ? ' • ' : ''}${activeCustomMap.state}`,
+        durationLabel: activeCustomMap.typicalDuration || 'See map guide',
+        altitude: activeCustomMap.maxElevationM
+          ? `~${activeCustomMap.maxElevationM.toLocaleString('en-IN')} m`
+          : 'Unverified',
+        seasonLabel: activeCustomMap.seasonalAccessibility || 'Check local advisory',
+        hub: activeCustomMap.checkpoints[0]?.name || activeCustomMap.region || activeCustomMap.state,
+        overview: activeCustomMap.overview || 'Added via TrailRail Map Manager.',
+        permits: activeCustomMap.statusNote || 'Confirm local forest permits before departure.',
+        safety:
+          activeCustomMap.safetyWarnings[0] ||
+          'Confirm local weather and trail conditions prior to departure.',
+        image: activeCustomMap.checkpoints.find((c) => c.photoUrl)?.photoUrl || IMAGES.sandakphu,
+      }
+    : builtInTrail;
+
+  const scrollToTrailMaps = () => {
+    document.getElementById('trail-maps')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const scrollToWeather = () => {
+    document.getElementById('live-weather')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <main id="trail-detail" className="flex-1">
@@ -49,7 +113,7 @@ export function DestinationDetailPage({
             aria-label="Switch destination guide"
           >
             {DESTINATIONS.map((dest) => {
-              const active = dest.id === trail.id;
+              const active = !activeCustomMap && dest.id === builtInTrail.id;
               return (
                 <button
                   key={dest.id}
@@ -63,6 +127,24 @@ export function DestinationDetailPage({
                   }`}
                 >
                   {dest.shortName}
+                </button>
+              );
+            })}
+            {customTrailMaps.map((cm) => {
+              const active = activeCustomMap?.destinationId === cm.destinationId;
+              return (
+                <button
+                  key={cm.routeId}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSelectCustomRoute(cm.destinationId)}
+                  className={`px-3 py-1 rounded-full font-body text-label-sm border transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:border-primary'
+                  }`}
+                >
+                  {cm.name}
                 </button>
               );
             })}
@@ -111,26 +193,50 @@ export function DestinationDetailPage({
 
       {/* Snapshot Metrics */}
       <section className="bg-surface-container-low border-b border-outline-variant">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-md grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
-          <div className="flex flex-col">
-            <span className="font-body text-label-sm text-on-surface-variant">Duration</span>
-            <span className="font-mono text-title-md text-on-surface">{trail.durationLabel}</span>
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-md flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md flex-1">
+            <div className="flex flex-col">
+              <span className="font-body text-label-sm text-on-surface-variant">Duration</span>
+              <span className="font-mono text-title-md text-on-surface">{trail.durationLabel}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-body text-label-sm text-on-surface-variant">Max Altitude</span>
+              <span className="font-mono text-title-md text-on-surface tabular-nums">
+                {trail.altitude}
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-body text-label-sm text-on-surface-variant">Best Season</span>
+              <span className="font-body text-title-md text-on-surface">{trail.seasonLabel}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-body text-label-sm text-on-surface-variant">
+                Base / Nearest Hub
+              </span>
+              <span className="font-body text-title-md text-on-surface">{trail.hub}</span>
+            </div>
           </div>
-          <div className="flex flex-col">
-            <span className="font-body text-label-sm text-on-surface-variant">Max Altitude</span>
-            <span className="font-mono text-title-md text-on-surface tabular-nums">
-              {trail.altitude}
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-body text-label-sm text-on-surface-variant">Best Season</span>
-            <span className="font-body text-title-md text-on-surface">{trail.seasonLabel}</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-body text-label-sm text-on-surface-variant">
-              Base / Nearest Hub
-            </span>
-            <span className="font-body text-title-md text-on-surface">{trail.hub}</span>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={scrollToWeather}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-surface-container-lowest border border-outline-variant hover:border-primary text-on-surface transition-colors font-body text-label-lg whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-lg text-primary" aria-hidden="true">
+                partly_cloudy_day
+              </span>
+              <span>Live Weather</span>
+            </button>
+            <button
+              type="button"
+              onClick={scrollToTrailMaps}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-container transition-colors font-body text-label-lg whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                map
+              </span>
+              <span>Open Trail Map &amp; GPX</span>
+            </button>
           </div>
         </div>
       </section>
@@ -300,6 +406,34 @@ export function DestinationDetailPage({
           </aside>
         </div>
       </section>
+
+      {/* Live Weather Dashboard, Forecast, Mountain Insights & Best Time to Visit */}
+      <DestinationWeatherSection
+        destinationId={trail.id}
+        destinationName={trail.name}
+        destinationState={trail.state}
+        seasonLabel={trail.seasonLabel}
+        isCustomRoute={Boolean(activeCustomMap)}
+        mapRecord={activeMapRecord}
+      />
+
+      {/* Dedicated Trail Maps & Navigation System */}
+      <TrailMapsSection
+        mapRecord={activeMapRecord}
+        themeMode={themeMode}
+        currentUser={currentUser}
+        onOpenAuth={onOpenAuth}
+        onOpenPhoto={onOpenPhoto}
+        onSelectSavedRoute={(destId) => {
+          if (Object.prototype.hasOwnProperty.call(DESTINATIONS_BY_ID, destId)) {
+            onSelectDestination(destId as DestinationId);
+          } else {
+            onSelectCustomRoute(destId);
+          }
+        }}
+        onOpenAdminMaps={onOpenAdminMaps}
+        isAdmin={isAdmin}
+      />
     </main>
   );
 }

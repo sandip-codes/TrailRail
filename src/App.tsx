@@ -1,27 +1,64 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  type User as FirebaseUser,
+} from 'firebase/auth';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { auth, googleProvider } from './firebase';
+import {
+  addCloudPostComment,
+  createCloudBucketItem,
+  createCloudChecklist,
+  createCloudPost,
+  deleteCloudBucketItem,
+  deleteCloudChecklist,
+  deleteCloudPost,
+  deleteCloudPostComment,
+  ensureCloudUserProfileWithMeta,
+  fetchCommunityPosts,
+  fetchPostComments,
+  fetchPublicUserProfile,
+  fetchUserBucketList,
+  fetchUserChecklists,
+  reorderCloudBucketItems,
+  saveCloudUserProfile,
+  syncAuthorMetaOnPosts,
+  syncProfileSummaryCounts,
+  toggleCloudPostLike,
+  updateCloudBucketItem,
+  updateCloudChecklistItems,
+  updateCloudChecklistMeta,
+  updateCloudPost,
+  type CloudPost,
+  type CloudUserProfile,
+} from './services/firestoreService';
+import { DEFAULT_TRAIL_MAPS, type TrailMapRecord } from './data/trailMapsData';
+import { fetchPublishedTrailMaps, isMapAdmin } from './services/trailMapsService';
+import {
+  initAnalytics,
+  trackAuthEvent,
+  trackFeatureEvent,
+  trackPageView,
+} from './services/analyticsService';
+import { fetchAdminNotifications, syncUserDirectoryAndNotify } from './services/adminService';
 import {
   ACCENT_STORAGE_KEY,
   THEME_STORAGE_KEY,
   createChecklistFromDestination,
   createChecklistFromTemplate,
-  ensureDemoUser,
-  generateSalt,
-  hashPassword,
+  createDefaultWorkspace,
   loadAccentPreset,
-  loadSessionUserId,
-  loadStoredUsers,
   loadThemeMode,
   loadWorkspace,
   normalizeChecklistItems,
-  normalizeHandle,
-  saveSessionUserId,
-  saveStoredUsers,
   saveWorkspace,
-  toPublicProfile,
   type AccentPreset,
   type BucketListItem,
   type DashboardTab,
-  type StoredUserRecord,
   type ThemeMode,
   type TrekChecklist,
   type UserProfile,
@@ -43,9 +80,13 @@ import {
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PhotoLightbox } from './components/PhotoLightbox';
+import { MakuChatbot } from './components/maku/MakuChatbot';
+import { OfflineBanner } from './components/pwa/OfflineBanner';
+import { ShareChecklistModal } from './components/checklist/ShareChecklistModal';
 import { HomePage } from './pages/HomePage';
 import { DestinationDetailPage } from './pages/DestinationDetailPage';
 import { ChecklistPage } from './pages/ChecklistPage';
+import { SharedChecklistPage } from './pages/SharedChecklistPage';
 import { BudgetPlannerPage } from './pages/BudgetPlannerPage';
 import { CommunityStoriesPage } from './pages/CommunityStoriesPage';
 import { AuthPage } from './pages/AuthPage';
@@ -54,13 +95,13 @@ import { ProfilePage } from './pages/ProfilePage';
 
 const LEGACY_CHECKLIST_STORAGE_KEY = 'trailmate_checklist_v1';
 const LEGACY_TEMPLATE_STORAGE_KEY = 'trailmate_template_v1';
-const STORIES_STORAGE_KEY = 'trailmate_stories_v1';
 const GUEST_WORKSPACE_KEY = 'guest';
 
 interface ParsedHash {
   route: RouteName;
   destId?: DestinationId;
   profileId?: string;
+  shareId?: string;
   dashboardTab?: DashboardTab;
   sectionId?: string;
 }
@@ -75,7 +116,9 @@ function isDashboardTab(value: string): value is DashboardTab {
     value === 'bucket-list' ||
     value === 'checklists' ||
     value === 'my-posts' ||
-    value === 'profile'
+    value === 'profile' ||
+    value === 'map-manager' ||
+    value === 'admin-console'
   );
 }
 
@@ -87,6 +130,12 @@ function parseHash(rawHash: string): ParsedHash {
   const segments = pathPart.split('/').filter(Boolean);
   const head = segments[0];
 
+  if (head === 'shared-checklist' && segments[1]) {
+    return {
+      route: 'shared-checklist',
+      shareId: decodeURIComponent(segments[1]),
+    };
+  }
   if (head === 'destination') {
     const candidate = segments[1];
     return {
@@ -124,6 +173,20 @@ function parseHash(rawHash: string): ParsedHash {
     return { route: 'home', sectionId: head };
   }
   return { route: 'home' };
+}
+
+function parseLocationRoute(pathname: string, rawHash: string): ParsedHash {
+  const cleanPath = pathname.replace(/\/+$/, '');
+  if (cleanPath.startsWith('/shared-checklist/')) {
+    const rawId = cleanPath.slice('/shared-checklist/'.length).split('/')[0]?.trim();
+    if (rawId) {
+      return {
+        route: 'shared-checklist',
+        shareId: decodeURIComponent(rawId),
+      };
+    }
+  }
+  return parseHash(rawHash);
 }
 
 function buildHash(
@@ -178,115 +241,122 @@ function loadLegacyChecklistItems(): ChecklistItem[] | undefined {
   return undefined;
 }
 
-function loadStories(): CommunityStory[] {
-  try {
-    const saved = localStorage.getItem(STORIES_STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return (parsed as CommunityStory[]).map((story) => {
-          const fixedImage =
-            typeof story.image === 'string' && story.image.includes('lh3.googleusercontent.com')
-              ? (DESTINATIONS_BY_ID[story.destId]?.image ?? INITIAL_STORIES[0].image)
-              : story.image;
-          return {
-            ...story,
-            image: fixedImage,
-            likes: Array.isArray(story.likes) ? story.likes : [],
-            comments: Array.isArray(story.comments) ? story.comments : [],
-          };
-        });
-      }
-    }
-  } catch {
-    // Ignore parse errors
-  }
-  return INITIAL_STORIES.map((story) => ({ ...story, likes: [], comments: [] }));
-}
-
 function formatShortDate(date = new Date()): string {
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 
-export default function App() {
-  const initial = parseHash(window.location.hash);
+function formatSyncError(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  if (raw.includes('Quota exceeded')) {
+    return 'Daily cloud database quota has been reached. Quota resets daily at midnight Pacific time.';
+  }
+  if (raw.includes('Missing or insufficient permissions')) {
+    return 'Permission denied while syncing with the cloud. Try signing out and back in with Google.';
+  }
+  return 'Could not sync your latest change to Firebase. Please check your connection and try again.';
+}
 
-  // Theme & accent customisation
+export default function App() {
+  const initial = parseLocationRoute(window.location.pathname, window.location.hash);
+
+  // Theme & accent customisation (stored locally in browser)
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => loadThemeMode());
   const [accentPreset, setAccentPreset] = useState<AccentPreset>(() => loadAccentPreset());
 
-  // Local accounts & session
-  const [users, setUsers] = useState<StoredUserRecord[]>(() => loadStoredUsers());
-  const [sessionUserId, setSessionUserId] = useState<string | null>(() => loadSessionUserId());
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  // Firebase Auth & cloud user state
+  const [authReady, setAuthReady] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [currentUser, setCurrentUser] = useState<CloudUserProfile | null>(null);
+  const [profileCache, setProfileCache] = useState<Record<string, CloudUserProfile | null>>({});
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
+  const [adminUnreadCount, setAdminUnreadCount] = useState<number>(0);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
-  const currentUser = useMemo<UserProfile | null>(() => {
-    if (!sessionUserId) return null;
-    const found = users.find((u) => u.id === sessionUserId);
-    return found ? toPublicProfile(found) : null;
-  }, [users, sessionUserId]);
+  // Routing state
+  const [route, setRoute] = useState<RouteName>(initial.route);
+  const [selectedDestId, setSelectedDestId] = useState<DestinationId>(
+    initial.destId ?? 'sandakphu',
+  );
+  const [selectedCustomRouteId, setSelectedCustomRouteId] = useState<string | null>(null);
+  const [cloudTrailMaps, setCloudTrailMaps] = useState<Record<string, TrailMapRecord>>({});
+  const [dashboardTab, setDashboardTab] = useState<DashboardTab>(
+    initial.dashboardTab ?? 'overview',
+  );
+  const [viewedProfileId, setViewedProfileId] = useState<string | undefined>(initial.profileId);
+  const [sharedChecklistId, setSharedChecklistId] = useState<string>(initial.shareId ?? '');
+  const [shareModalChecklist, setShareModalChecklist] = useState<TrekChecklist | null>(null);
+  const [budgetPresetDest, setBudgetPresetDest] = useState<{
+    id: DestinationId;
+    days?: number;
+  }>({ id: 'triund', days: 3 });
 
-  const usersById = useMemo<Record<string, UserProfile>>(() => {
-    const map: Record<string, UserProfile> = {};
-    for (const u of users) {
-      map[u.id] = toPublicProfile(u);
-    }
-    return map;
-  }, [users]);
-
-  const workspaceOwnerKey = currentUser?.id ?? GUEST_WORKSPACE_KEY;
-
-  const [scopedWorkspace, setScopedWorkspace] = useState<{
-    ownerKey: string;
-    data: UserWorkspace;
-  }>(() => ({
-    ownerKey: workspaceOwnerKey,
-    data: loadWorkspace(workspaceOwnerKey, loadLegacyChecklistItems(), loadLegacyTemplate()),
-  }));
-
-  const workspace =
-    scopedWorkspace.ownerKey === workspaceOwnerKey
-      ? scopedWorkspace.data
-      : loadWorkspace(
-          workspaceOwnerKey,
-          workspaceOwnerKey === GUEST_WORKSPACE_KEY ? loadLegacyChecklistItems() : undefined,
-          loadLegacyTemplate(),
-        );
-
-  const setWorkspace = useCallback(
-    (updater: UserWorkspace | ((prev: UserWorkspace) => UserWorkspace)) => {
-      setScopedWorkspace((prev) => {
-        const base =
-          prev.ownerKey === workspaceOwnerKey
-            ? prev.data
-            : loadWorkspace(
-                workspaceOwnerKey,
-                workspaceOwnerKey === GUEST_WORKSPACE_KEY ? loadLegacyChecklistItems() : undefined,
-                loadLegacyTemplate(),
-              );
-        const nextData = typeof updater === 'function' ? updater(base) : updater;
-        saveWorkspace(workspaceOwnerKey, nextData);
-        return { ownerKey: workspaceOwnerKey, data: nextData };
-      });
-    },
-    [workspaceOwnerKey],
+  // Workspace state (guest stored in localStorage; signed-in stored in Firestore)
+  const [guestWorkspace, setGuestWorkspace] = useState<UserWorkspace>(() =>
+    loadWorkspace(GUEST_WORKSPACE_KEY, loadLegacyChecklistItems(), loadLegacyTemplate()),
+  );
+  const [cloudWorkspace, setCloudWorkspace] = useState<UserWorkspace>(() =>
+    createDefaultWorkspace(),
   );
 
-  // Synchronize React state when switching accounts without overwriting storage
+  // Cloud community posts + illustrative sample showcase stories
+  const [cloudPosts, setCloudPosts] = useState<CloudPost[]>([]);
+  const [sampleStories, setSampleStories] = useState<CommunityStory[]>(() =>
+    INITIAL_STORIES.map((story) => ({
+      ...story,
+      isCloud: false,
+      likes: [],
+      comments: [],
+      likesCount: 0,
+      commentsCount: 0,
+      likedByMe: false,
+    })),
+  );
+  const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
+
+  // Debounce timer for rapid checklist item toggles/quantity changes
+  const checklistSyncTimerRef = useRef<number | null>(null);
+  const pendingChecklistRef = useRef<{
+    uid: string;
+    checklistId: string;
+    items: ChecklistItem[];
+    templateKey: ChecklistTemplateKey;
+  } | null>(null);
+
+  const flushChecklistSync = useCallback(() => {
+    if (checklistSyncTimerRef.current !== null) {
+      window.clearTimeout(checklistSyncTimerRef.current);
+      checklistSyncTimerRef.current = null;
+    }
+    const pending = pendingChecklistRef.current;
+    if (!pending) return;
+    pendingChecklistRef.current = null;
+    void updateCloudChecklistItems(
+      pending.uid,
+      pending.checklistId,
+      pending.items,
+      pending.templateKey,
+    ).catch((err) => setSyncError(formatSyncError(err)));
+  }, []);
+
+  const scheduleChecklistSync = useCallback(
+    (uid: string, checklistId: string, items: ChecklistItem[], templateKey: ChecklistTemplateKey) => {
+      pendingChecklistRef.current = { uid, checklistId, items, templateKey };
+      if (checklistSyncTimerRef.current !== null) {
+        window.clearTimeout(checklistSyncTimerRef.current);
+      }
+      checklistSyncTimerRef.current = window.setTimeout(() => {
+        flushChecklistSync();
+      }, 650);
+    },
+    [flushChecklistSync],
+  );
+
   useEffect(() => {
-    setScopedWorkspace((prev) => {
-      if (prev.ownerKey === workspaceOwnerKey) return prev;
-      return {
-        ownerKey: workspaceOwnerKey,
-        data: loadWorkspace(
-          workspaceOwnerKey,
-          workspaceOwnerKey === GUEST_WORKSPACE_KEY ? loadLegacyChecklistItems() : undefined,
-          loadLegacyTemplate(),
-        ),
-      };
-    });
-  }, [workspaceOwnerKey]);
+    return () => {
+      flushChecklistSync();
+    };
+  }, [flushChecklistSync]);
 
   // Apply and persist Light / Dark theme
   useEffect(() => {
@@ -312,70 +382,296 @@ export default function App() {
     }
   }, [accentPreset]);
 
-  // Routing state
-  const [route, setRoute] = useState<RouteName>(initial.route);
-  const [selectedDestId, setSelectedDestId] = useState<DestinationId>(
-    initial.destId ?? 'sandakphu',
-  );
-  const [dashboardTab, setDashboardTab] = useState<DashboardTab>(
-    initial.dashboardTab ?? 'overview',
-  );
-  const [viewedProfileId, setViewedProfileId] = useState<string | undefined>(initial.profileId);
-  const [budgetPresetDest, setBudgetPresetDest] = useState<{
-    id: DestinationId;
-    days?: number;
-  }>({ id: 'triund', days: 3 });
-
-  const [stories, setStories] = useState<CommunityStory[]>(() => loadStories());
-  const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
-
-  // Persist community stories
+  // Subscribe to Firebase Auth state
   useEffect(() => {
-    try {
-      localStorage.setItem(STORIES_STORAGE_KEY, JSON.stringify(stories));
-    } catch {
-      // Ignore storage quota errors
+    void initAnalytics();
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setFirebaseUser(user);
+      setAuthReady(true);
+      if (!user) {
+        setCurrentUser(null);
+        setPendingVerificationEmail(null);
+        setAdminUnreadCount(0);
+        setCloudWorkspace(createDefaultWorkspace());
+      } else if (!user.emailVerified) {
+        setPendingVerificationEmail(user.email ?? 'your email');
+        setCurrentUser(null);
+      } else {
+        setPendingVerificationEmail(null);
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  // Load authenticated user's profile, bucket list, and trek checklists from Firestore (with offline local fallback)
+  const uid = firebaseUser?.emailVerified ? firebaseUser.uid : null;
+  const [cloudHydratedUid, setCloudHydratedUid] = useState<string | null>(null);
+  useEffect(() => {
+    if (!authReady || !firebaseUser || !uid || !firebaseUser.emailVerified) {
+      setCloudHydratedUid(null);
+      return;
     }
-  }, [stories]);
+    let cancelled = false;
+
+    // Immediately show any locally cached workspace for this account so checklists work offline on reload
+    const cachedWorkspace = loadWorkspace(uid);
+    setCloudWorkspace(cachedWorkspace);
+    setCloudHydratedUid(uid);
+
+    const loadUserData = async () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return;
+      }
+      try {
+        setSyncError(null);
+        const { profile, isBrandNew } = await ensureCloudUserProfileWithMeta(firebaseUser);
+        if (cancelled) return;
+        setCurrentUser(profile);
+        setProfileCache((prev) => ({ ...prev, [uid]: profile }));
+
+        void syncUserDirectoryAndNotify(firebaseUser, profile, isBrandNew).catch(() => {});
+
+        const [bucketList, checklists] = await Promise.all([
+          fetchUserBucketList(uid),
+          fetchUserChecklists(uid),
+        ]);
+        if (cancelled) return;
+
+        const nextWorkspace: UserWorkspace = {
+          bucketList,
+          checklists,
+          activeChecklistId: checklists[0]?.id ?? '',
+        };
+        setCloudWorkspace(nextWorkspace);
+        saveWorkspace(uid, nextWorkspace);
+
+        // Keep public profile summary counts accurate if they differ
+        const completedCount = bucketList.filter((i) => i.status === 'completed').length;
+        const savedCount = bucketList.length;
+        const checklistCount = checklists.length;
+        if (
+          profile.completedCount !== completedCount ||
+          profile.savedCount !== savedCount ||
+          profile.checklistCount !== checklistCount
+        ) {
+          void syncProfileSummaryCounts(uid, { completedCount, savedCount, checklistCount }).catch(
+            () => {},
+          );
+          setCurrentUser((prev) =>
+            prev ? { ...prev, completedCount, savedCount, checklistCount } : prev,
+          );
+        }
+      } catch (err) {
+        if (!cancelled && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+          const rawMsg = err instanceof Error ? err.message : String(err);
+          if (!rawMsg.includes('the client is offline')) {
+            setSyncError(formatSyncError(err));
+          }
+        }
+      }
+    };
+
+    const handleOnline = () => {
+      void loadUserData();
+    };
+    window.addEventListener('online', handleOnline);
+    void loadUserData();
+    return () => {
+      cancelled = true;
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [authReady, firebaseUser, uid]);
+
+  // Keep a local offline copy of the signed-in user's checklists and bucket list
+  useEffect(() => {
+    if (uid && cloudHydratedUid === uid) {
+      saveWorkspace(uid, cloudWorkspace);
+    }
+  }, [uid, cloudHydratedUid, cloudWorkspace]);
+
+  // Load public community posts once auth readiness settles (or when signed-in user changes)
+  useEffect(() => {
+    if (!authReady) return;
+    let cancelled = false;
+
+    const loadPosts = () => {
+      void fetchCommunityPosts(uid)
+        .then((posts) => {
+          if (!cancelled) {
+            setCloudPosts(posts);
+            setSyncError(null);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) setSyncError(formatSyncError(err));
+        });
+    };
+
+    const handleOnline = () => {
+      loadPosts();
+    };
+    window.addEventListener('online', handleOnline);
+    loadPosts();
+    return () => {
+      cancelled = true;
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [authReady, uid]);
+
+  // Load published cloud trail map overrides & custom destinations
+  useEffect(() => {
+    if (!authReady) return;
+    let cancelled = false;
+    void fetchPublishedTrailMaps()
+      .then((rows) => {
+        if (cancelled) return;
+        const mapByDest: Record<string, TrailMapRecord> = {};
+        for (const r of rows) {
+          mapByDest[r.destinationId] = r;
+        }
+        setCloudTrailMaps(mapByDest);
+      })
+      .catch(() => {
+        // Fall back silently to DEFAULT_TRAIL_MAPS
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady]);
+
+  // Lazy-load viewed other user's public profile
+  useEffect(() => {
+    if (!authReady || route !== 'profile' || !viewedProfileId) return;
+    if (viewedProfileId === currentUser?.id) return;
+    if (Object.prototype.hasOwnProperty.call(profileCache, viewedProfileId)) return;
+
+    let cancelled = false;
+    void fetchPublicUserProfile(viewedProfileId)
+      .then((prof) => {
+        if (!cancelled) {
+          setProfileCache((prev) => ({ ...prev, [viewedProfileId]: prof }));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setProfileCache((prev) => ({ ...prev, [viewedProfileId]: null }));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, route, viewedProfileId, currentUser?.id, profileCache]);
+
+  const workspace = currentUser ? cloudWorkspace : guestWorkspace;
+
+  const updateGuestWorkspace = useCallback(
+    (updater: (prev: UserWorkspace) => UserWorkspace) => {
+      setGuestWorkspace((prev) => {
+        const next = updater(prev);
+        saveWorkspace(GUEST_WORKSPACE_KEY, next);
+        return next;
+      });
+    },
+    [],
+  );
 
   const activeChecklist: TrekChecklist = useMemo(() => {
     return (
       workspace.checklists.find((l) => l.id === workspace.activeChecklistId) ??
-      workspace.checklists[0]
+      workspace.checklists[0] ??
+      createDefaultWorkspace().checklists[0]
     );
   }, [workspace]);
 
   const savedDestIds = useMemo<Set<DestinationId>>(() => {
     const set = new Set<DestinationId>();
     if (!currentUser) return set;
-    for (const item of workspace.bucketList) {
+    for (const item of cloudWorkspace.bucketList) {
       if (item.destId) set.add(item.destId);
     }
     return set;
-  }, [workspace.bucketList, currentUser]);
+  }, [cloudWorkspace.bucketList, currentUser]);
 
-  // Keep document title synchronized with current screen
-  useEffect(() => {
-    if (route === 'home') {
-      document.title = 'TrailRail — Your First Adventure Starts Here';
-    } else if (route === 'destination') {
-      const trail = DESTINATIONS_BY_ID[selectedDestId];
-      document.title = `TrailRail — ${trail ? trail.name : 'Destination Detail'}`;
-    } else if (route === 'checklist') {
-      document.title = `TrailRail — ${activeChecklist.title} Checklist`;
-    } else if (route === 'budget') {
-      document.title = 'TrailRail — Budget Planner Tool';
-    } else if (route === 'dashboard') {
-      document.title = 'TrailRail — Personal Dashboard';
-    } else if (route === 'profile') {
-      const target = viewedProfileId ? usersById[viewedProfileId] : currentUser;
-      document.title = `TrailRail — ${target ? target.displayName : 'Explorer Profile'}`;
-    } else if (route === 'auth') {
-      document.title = 'TrailRail — Log In & Sign Up';
-    } else {
-      document.title = 'TrailRail — Community Stories';
+  const allStories = useMemo<CommunityStory[]>(
+    () => [...cloudPosts, ...sampleStories],
+    [cloudPosts, sampleStories],
+  );
+
+  const usersById = useMemo<Record<string, UserProfile>>(() => {
+    const map: Record<string, UserProfile> = {};
+    for (const [id, prof] of Object.entries(profileCache)) {
+      if (prof) map[id] = prof;
     }
-  }, [route, selectedDestId, activeChecklist.title, viewedProfileId, usersById, currentUser]);
+    if (currentUser) map[currentUser.id] = currentUser;
+    return map;
+  }, [profileCache, currentUser]);
+
+  // Sync summary counters on user's public profile doc
+  const pushSummaryCounts = useCallback(
+    (nextBucket: BucketListItem[], nextChecklists: TrekChecklist[]) => {
+      if (!currentUser) return;
+      const counts = {
+        completedCount: nextBucket.filter((i) => i.status === 'completed').length,
+        savedCount: nextBucket.length,
+        checklistCount: nextChecklists.length,
+      };
+      setCurrentUser((prev) => (prev ? { ...prev, ...counts } : prev));
+      void syncProfileSummaryCounts(currentUser.id, counts).catch(() => {});
+    },
+    [currentUser],
+  );
+
+  // Keep document title synchronized with current screen and report GA4 page views
+  useEffect(() => {
+    let nextTitle = 'TrailRail — Community Stories';
+    if (route === 'home') {
+      nextTitle = 'TrailRail — Your First Adventure Starts Here';
+    } else if (route === 'destination') {
+      const customRoute = selectedCustomRouteId ? cloudTrailMaps[selectedCustomRouteId] : undefined;
+      const trail = DESTINATIONS_BY_ID[selectedDestId];
+      nextTitle = `TrailRail — ${customRoute ? customRoute.name : trail ? trail.name : 'Destination Detail'}`;
+    } else if (route === 'checklist') {
+      nextTitle = `TrailRail — ${activeChecklist.title} Checklist`;
+    } else if (route === 'shared-checklist') {
+      nextTitle = 'TrailRail — Shared Trek Checklist';
+    } else if (route === 'budget') {
+      nextTitle = 'TrailRail — Budget Planner Tool';
+    } else if (route === 'dashboard') {
+      nextTitle = 'TrailRail — Personal Dashboard';
+    } else if (route === 'profile') {
+      const target = viewedProfileId ? profileCache[viewedProfileId] : currentUser;
+      nextTitle = `TrailRail — ${target ? target.displayName : 'Explorer Profile'}`;
+    } else if (route === 'auth') {
+      nextTitle = 'TrailRail — Sign In';
+    }
+    document.title = nextTitle;
+    const pagePath =
+      route === 'destination'
+        ? `/destination/${selectedCustomRouteId || selectedDestId}`
+        : route === 'dashboard'
+          ? `/dashboard/${dashboardTab}`
+          : route === 'profile'
+            ? viewedProfileId
+              ? `/profile/${viewedProfileId}`
+              : '/profile'
+            : route === 'shared-checklist'
+              ? '/shared-checklist'
+              : route === 'home'
+                ? '/'
+                : `/${route}`;
+    trackPageView(pagePath, nextTitle);
+  }, [
+    route,
+    selectedDestId,
+    selectedCustomRouteId,
+    cloudTrailMaps,
+    dashboardTab,
+    activeChecklist.title,
+    viewedProfileId,
+    profileCache,
+    currentUser,
+  ]);
 
   const scrollAfterRender = useCallback((sectionId?: string) => {
     window.requestAnimationFrame(() => {
@@ -401,7 +697,9 @@ export default function App() {
       },
     ) => {
       const nextHash = buildHash(nextRoute, options);
-      if (window.location.hash !== nextHash) {
+      if (window.location.pathname !== '/') {
+        window.history.pushState(null, '', `/${nextHash}`);
+      } else if (window.location.hash !== nextHash) {
         window.history.pushState(null, '', nextHash);
       }
       setRoute(nextRoute);
@@ -410,13 +708,27 @@ export default function App() {
     [scrollAfterRender],
   );
 
+  const pushSharedChecklist = useCallback(
+    (shareId: string) => {
+      const nextPath = `/shared-checklist/${encodeURIComponent(shareId)}`;
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState(null, '', nextPath);
+      }
+      setSharedChecklistId(shareId);
+      setRoute('shared-checklist');
+      scrollAfterRender();
+    },
+    [scrollAfterRender],
+  );
+
   // Sync browser back/forward navigation
   useEffect(() => {
     const onHashChange = () => {
-      const parsed = parseHash(window.location.hash);
+      const parsed = parseLocationRoute(window.location.pathname, window.location.hash);
       setRoute(parsed.route);
       if (parsed.destId) setSelectedDestId(parsed.destId);
       if (parsed.dashboardTab) setDashboardTab(parsed.dashboardTab);
+      if (parsed.shareId) setSharedChecklistId(parsed.shareId);
       setViewedProfileId(parsed.profileId);
       scrollAfterRender(parsed.sectionId);
     };
@@ -431,8 +743,7 @@ export default function App() {
   const navigate = useCallback(
     (nextRoute: RouteName, sectionId?: string) => {
       if (nextRoute === 'dashboard' && !currentUser) {
-        setAuthMode('login');
-        setAuthNotice('Log in or create an account to open your personal dashboard.');
+        setAuthNotice('Sign in with Google to open your personal dashboard.');
         pushRoute('auth');
         return;
       }
@@ -452,8 +763,7 @@ export default function App() {
   );
 
   const handleOpenAuth = useCallback(
-    (mode: 'login' | 'signup', notice: string | null = null) => {
-      setAuthMode(mode);
+    (_mode: 'login' | 'signup', notice: string | null = null) => {
       setAuthNotice(notice);
       pushRoute('auth');
     },
@@ -470,7 +780,7 @@ export default function App() {
   const handleOpenDashboard = useCallback(
     (tab: DashboardTab = 'overview') => {
       if (!currentUser) {
-        handleOpenAuth('login', 'Log in or create an account to access your dashboard.');
+        handleOpenAuth('login', 'Sign in with Google to access your personal dashboard.');
         return;
       }
       setDashboardTab(tab);
@@ -481,7 +791,7 @@ export default function App() {
 
   const handleOpenOwnProfile = useCallback(() => {
     if (!currentUser) {
-      handleOpenAuth('login', 'Log in to customize and preview your profile.');
+      handleOpenAuth('login', 'Sign in with Google to customize your profile.');
       return;
     }
     setViewedProfileId(undefined);
@@ -503,131 +813,217 @@ export default function App() {
 
   const handleSelectDestination = useCallback(
     (id: DestinationId) => {
+      setSelectedCustomRouteId(null);
       setSelectedDestId(id);
+      trackFeatureEvent('destination_view', { destId: id, route: 'destination', cooldownMs: 12_000 });
       pushRoute('destination', { destId: id });
     },
     [pushRoute],
   );
 
+  const handleSelectCustomRoute = useCallback(
+    (destId: string) => {
+      setSelectedCustomRouteId(destId);
+      setRoute('destination');
+      trackFeatureEvent('destination_view', { destId, route: 'destination', cooldownMs: 12_000 });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [],
+  );
+
+  const userIsMapAdmin = Boolean(
+    firebaseUser?.emailVerified && isMapAdmin(firebaseUser.email),
+  );
+
+  useEffect(() => {
+    if (!userIsMapAdmin) {
+      setAdminUnreadCount(0);
+      return;
+    }
+    let cancelled = false;
+    void fetchAdminNotifications()
+      .then((rows) => {
+        if (!cancelled) {
+          setAdminUnreadCount(rows.filter((n) => !n.isRead).length);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [userIsMapAdmin]);
+
+  const trailMapsByDest = useMemo(
+    () => ({ ...DEFAULT_TRAIL_MAPS, ...cloudTrailMaps }),
+    [cloudTrailMaps],
+  );
+
+  const customTrailMaps = useMemo(
+    () =>
+      Object.values(cloudTrailMaps).filter(
+        (m) =>
+          (m.published || userIsMapAdmin) &&
+          !Object.prototype.hasOwnProperty.call(DESTINATIONS_BY_ID, m.destinationId),
+      ),
+    [cloudTrailMaps, userIsMapAdmin],
+  );
+
   const handleOpenBudgetWithDest = useCallback(
     (id: DestinationId, days?: number) => {
       setBudgetPresetDest({ id, days });
+      trackFeatureEvent('budget_calculator_use', { destId: id, route: 'budget' });
       pushRoute('budget');
     },
     [pushRoute],
   );
 
-  // Auth handlers
-  const handleLogin = useCallback(
-    async (identifier: string, password: string): Promise<string | null> => {
-      const cleaned = identifier.trim().toLowerCase();
-      const normalized = cleaned.startsWith('@') ? cleaned : `@${cleaned}`;
-      const match = users.find(
-        (u) => u.email.toLowerCase() === cleaned || u.handle.toLowerCase() === normalized,
-      );
-      if (!match) {
-        return 'No account found matching that email or @handle in this browser.';
-      }
-      const attemptHash = await hashPassword(password, match.salt);
-      if (attemptHash !== match.passwordHash) {
-        return 'Incorrect password. Please try again.';
-      }
-      setSessionUserId(match.id);
-      saveSessionUserId(match.id);
+  // Google & Email/Password Auth handlers
+  const handleGoogleSignIn = useCallback(async (): Promise<string | null> => {
+    try {
+      const { getAdditionalUserInfo, signInWithPopup } = await import('firebase/auth');
+      const result = await signInWithPopup(auth, googleProvider);
+      const additionalInfo = getAdditionalUserInfo(result);
+      const { profile, isBrandNew } = await ensureCloudUserProfileWithMeta(result.user);
+      const isNewGoogleAccount = Boolean(additionalInfo?.isNewUser || isBrandNew);
+      trackAuthEvent(isNewGoogleAccount ? 'sign_up' : 'login', 'google', result.user.uid);
+      setCurrentUser(profile);
+      setProfileCache((prev) => ({ ...prev, [profile.id]: profile }));
+      setPendingVerificationEmail(null);
       setAuthNotice(null);
       setDashboardTab('overview');
+      void syncUserDirectoryAndNotify(result.user, profile, isBrandNew).catch(() => {});
       pushRoute('dashboard', { dashboardTab: 'overview' });
       return null;
-    },
-    [users, pushRoute],
-  );
-
-  const handleSignUp = useCallback(
-    async (payload: {
-      displayName: string;
-      email: string;
-      handle: string;
-      password: string;
-      tagline: string;
-      city: string;
-      state: string;
-      country: string;
-    }): Promise<string | null> => {
-      const displayName = payload.displayName.trim();
-      const email = payload.email.trim().toLowerCase();
-      const handle = normalizeHandle(payload.handle, displayName);
-      if (!displayName || !email) {
-        return 'Display name and email address are required.';
+    } catch (err) {
+      const code = typeof err === 'object' && err !== null && 'code' in err ? String(err.code) : '';
+      if (code === 'auth/popup-closed-by-user') {
+        return 'Sign-in window was closed before completing login.';
       }
-      if (users.some((u) => u.email.toLowerCase() === email)) {
-        return 'An account with this email address already exists.';
+      if (code === 'auth/popup-blocked') {
+        return 'Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
       }
-      if (users.some((u) => u.handle.toLowerCase() === handle.toLowerCase())) {
-        return `The handle ${handle} is already taken. Try a different handle.`;
-      }
+      return 'Unable to sign in with Google right now. Please try again.';
+    }
+  }, [pushRoute]);
 
-      const salt = generateSalt();
-      const passwordHash = await hashPassword(payload.password, salt);
-      const joinedAt = new Date().toLocaleDateString('en-IN', {
-        month: 'short',
-        year: 'numeric',
-      });
-      const newUser: StoredUserRecord = {
-        id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        email,
-        displayName,
-        handle,
-        tagline: payload.tagline.trim(),
-        city: payload.city.trim(),
-        state: payload.state.trim(),
-        country: payload.country.trim(),
-        privacy: {
-          showProfilePublicly: true,
-          showLocation: true,
-        },
-        joinedAt,
-        salt,
-        passwordHash,
-      };
-
-      const nextUsers = [newUser, ...users];
+  const handleEmailSignIn = useCallback(
+    async (emailInput: string, passwordInput: string): Promise<string | null> => {
       try {
-        saveStoredUsers(nextUsers);
-      } catch {
-        return 'Browser storage is full. Clear some space and try again.';
+        const cred = await signInWithEmailAndPassword(auth, emailInput.trim(), passwordInput);
+        if (!cred.user.emailVerified) {
+          setPendingVerificationEmail(cred.user.email ?? emailInput.trim());
+          return null;
+        }
+        const { profile, isBrandNew } = await ensureCloudUserProfileWithMeta(cred.user);
+        trackAuthEvent('login', 'email', cred.user.uid);
+        setCurrentUser(profile);
+        setProfileCache((prev) => ({ ...prev, [profile.id]: profile }));
+        setPendingVerificationEmail(null);
+        setAuthNotice(null);
+        setDashboardTab('overview');
+        void syncUserDirectoryAndNotify(cred.user, profile, isBrandNew).catch(() => {});
+        pushRoute('dashboard', { dashboardTab: 'overview' });
+        return null;
+      } catch (err) {
+        const code = typeof err === 'object' && err !== null && 'code' in err ? String(err.code) : '';
+        if (code === 'auth/operation-not-allowed') {
+          return 'Email & Password sign-in is not yet enabled in Firebase Console. Use Continue with Google, or enable Email/Password under Authentication > Sign-in method.';
+        }
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+          return 'Invalid email or password. Please check your credentials and try again.';
+        }
+        if (code === 'auth/too-many-requests') {
+          return 'Too many attempts. Please wait a minute before trying again.';
+        }
+        return 'Unable to sign in with email right now. Please try again.';
       }
-      setUsers(nextUsers);
-      setSessionUserId(newUser.id);
-      saveSessionUserId(newUser.id);
-      setAuthNotice(null);
-      setDashboardTab('overview');
-      pushRoute('dashboard', { dashboardTab: 'overview' });
-      return null;
     },
-    [users, pushRoute],
+    [pushRoute],
   );
 
-  const handleDemoLogin = useCallback(async () => {
-    const { users: updatedUsers, demoUser } = await ensureDemoUser(users);
-    setUsers(updatedUsers);
-    setSessionUserId(demoUser.id);
-    saveSessionUserId(demoUser.id);
-    setAuthNotice(null);
-    setDashboardTab('overview');
-    pushRoute('dashboard', { dashboardTab: 'overview' });
-  }, [users, pushRoute]);
+  const handleEmailSignUp = useCallback(
+    async (nameInput: string, emailInput: string, passwordInput: string): Promise<string | null> => {
+      const cleanName = nameInput.trim().slice(0, 60);
+      if (!cleanName) return 'Please enter your name.';
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, emailInput.trim(), passwordInput);
+        await updateProfile(cred.user, { displayName: cleanName }).catch(() => {});
+        await sendEmailVerification(cred.user);
+        trackAuthEvent('sign_up', 'email', cred.user.uid);
+        setPendingVerificationEmail(cred.user.email ?? emailInput.trim());
+        return null;
+      } catch (err) {
+        const code = typeof err === 'object' && err !== null && 'code' in err ? String(err.code) : '';
+        if (code === 'auth/operation-not-allowed') {
+          return 'Email & Password signup is not yet enabled in Firebase Console. Use Continue with Google, or enable Email/Password under Authentication > Sign-in method.';
+        }
+        if (code === 'auth/email-already-in-use') {
+          return 'An account already exists with this email. Switch to Email Sign In or Continue with Google.';
+        }
+        if (code === 'auth/weak-password') {
+          return 'Please choose a stronger password (at least 6 characters).';
+        }
+        return 'Unable to create account right now. Please try again.';
+      }
+    },
+    [],
+  );
+
+  const handleCheckVerification = useCallback(async (): Promise<string | null> => {
+    const user = auth.currentUser;
+    if (!user) {
+      setPendingVerificationEmail(null);
+      return 'Session expired. Please sign in again.';
+    }
+    try {
+      await user.reload();
+      await user.getIdToken(true);
+      if (!user.emailVerified) {
+        return 'Your email is not verified yet. Please click the verification link sent to your inbox.';
+      }
+      const { profile, isBrandNew } = await ensureCloudUserProfileWithMeta(user);
+      trackAuthEvent('login', 'email', user.uid);
+      setCurrentUser(profile);
+      setProfileCache((prev) => ({ ...prev, [profile.id]: profile }));
+      setPendingVerificationEmail(null);
+      setAuthNotice(null);
+      setDashboardTab('overview');
+      void syncUserDirectoryAndNotify(user, profile, isBrandNew).catch(() => {});
+      pushRoute('dashboard', { dashboardTab: 'overview' });
+      return null;
+    } catch {
+      return 'Could not refresh verification status. Please check your connection and try again.';
+    }
+  }, [pushRoute]);
+
+  const handleResendVerification = useCallback(async (): Promise<string | null> => {
+    const user = auth.currentUser;
+    if (!user) return 'Please sign in again first.';
+    try {
+      await sendEmailVerification(user);
+      return null;
+    } catch {
+      return 'Unable to resend verification email right now. Wait a minute and try again.';
+    }
+  }, []);
+
+  const handleCancelVerification = useCallback(() => {
+    void signOut(auth).catch(() => {});
+    setPendingVerificationEmail(null);
+  }, []);
 
   const handleLogout = useCallback(() => {
-    setSessionUserId(null);
-    saveSessionUserId(null);
+    flushChecklistSync();
+    void signOut(auth).catch(() => {});
+    setCurrentUser(null);
     if (route === 'dashboard' || (route === 'profile' && !viewedProfileId)) {
       pushRoute('home');
     }
-  }, [route, viewedProfileId, pushRoute]);
+  }, [flushChecklistSync, route, viewedProfileId, pushRoute]);
 
-  // Profile updates
+  // Profile update handlers
   const handleUpdateProfile = useCallback(
-    (updates: {
+    async (updates: {
       displayName: string;
       handle: string;
       tagline: string;
@@ -637,87 +1033,90 @@ export default function App() {
       avatar?: string;
       showProfilePublicly: boolean;
       showLocation: boolean;
-    }): string | null => {
-      if (!currentUser) return 'You must be logged in to update your profile.';
-      const displayName = updates.displayName.trim();
-      const handle = normalizeHandle(updates.handle, displayName);
-      if (!displayName) return 'Display name cannot be empty.';
-      if (
-        users.some(
-          (u) => u.id !== currentUser.id && u.handle.toLowerCase() === handle.toLowerCase(),
-        )
-      ) {
-        return `The handle ${handle} is already in use.`;
-      }
-
-      const nextUsers = users.map((u) =>
-        u.id === currentUser.id
-          ? {
-              ...u,
-              displayName,
-              handle,
-              tagline: updates.tagline.trim(),
-              city: updates.city.trim(),
-              state: updates.state.trim(),
-              country: updates.country.trim(),
-              avatar: updates.avatar,
-              privacy: {
-                showProfilePublicly: updates.showProfilePublicly,
-                showLocation: updates.showLocation,
-              },
-            }
-          : u,
-      );
-
+    }): Promise<string | null> => {
+      if (!currentUser) return 'You must be signed in to update your profile.';
       try {
-        saveStoredUsers(nextUsers);
-      } catch {
-        return 'Unable to save profile photo — browser storage limit reached. Try a smaller image.';
-      }
-      setUsers(nextUsers);
+        const saved = await saveCloudUserProfile(currentUser.id, currentUser.email, updates);
+        const updatedProfile: CloudUserProfile = {
+          ...currentUser,
+          ...saved,
+          privacy: {
+            showProfilePublicly: updates.showProfilePublicly,
+            showLocation: updates.showLocation,
+          },
+        };
+        setCurrentUser(updatedProfile);
+        setProfileCache((prev) => ({ ...prev, [currentUser.id]: updatedProfile }));
 
-      // Keep author metadata synchronized on the user's posts
-      setStories((prev) =>
-        prev.map((story) =>
-          story.authorId === currentUser.id
-            ? { ...story, authorName: displayName, handle, authorAvatar: updates.avatar }
-            : story,
-        ),
-      );
-      return null;
+        const myPostIds = cloudPosts
+          .filter((p) => p.authorId === currentUser.id)
+          .map((p) => p.id);
+        if (myPostIds.length > 0) {
+          setCloudPosts((prev) =>
+            prev.map((post) =>
+              post.authorId === currentUser.id
+                ? {
+                    ...post,
+                    authorName: saved.displayName,
+                    handle: saved.handle,
+                    authorAvatar: saved.avatar,
+                  }
+                : post,
+            ),
+          );
+          void syncAuthorMetaOnPosts(currentUser.id, myPostIds, {
+            authorName: saved.displayName,
+            handle: saved.handle,
+            authorAvatar: saved.avatar,
+          }).catch(() => {});
+        }
+        return null;
+      } catch (err) {
+        return formatSyncError(err);
+      }
     },
-    [currentUser, users],
+    [currentUser, cloudPosts],
   );
 
   const handleTogglePrivacy = useCallback(
     (field: 'showProfilePublicly' | 'showLocation', value: boolean) => {
       if (!currentUser) return;
-      const nextUsers = users.map((u) =>
-        u.id === currentUser.id ? { ...u, privacy: { ...u.privacy, [field]: value } } : u,
-      );
-      saveStoredUsers(nextUsers);
-      setUsers(nextUsers);
+      const nextPrivacy = { ...currentUser.privacy, [field]: value };
+      void handleUpdateProfile({
+        displayName: currentUser.displayName,
+        handle: currentUser.handle,
+        tagline: currentUser.tagline,
+        city: currentUser.city,
+        state: currentUser.state,
+        country: currentUser.country,
+        avatar: currentUser.avatar,
+        showProfilePublicly: nextPrivacy.showProfilePublicly,
+        showLocation: nextPrivacy.showLocation,
+      }).then((err) => {
+        if (err) setSyncError(err);
+      });
     },
-    [currentUser, users],
+    [currentUser, handleUpdateProfile],
   );
 
-  // Bucket List handlers
+  // Bucket List CRUD
   const handleToggleBucketDest = useCallback(
     (destId: DestinationId) => {
       if (!currentUser) {
-        handleOpenAuth('login', 'Log in or create an account to save trails to your bucket list.');
+        handleOpenAuth('login', 'Sign in with Google to save trails to your personal bucket list.');
         return;
       }
       const dest = DESTINATIONS_BY_ID[destId];
       if (!dest) return;
-      setWorkspace((prev) => {
-        const exists = prev.bucketList.some((item) => item.destId === destId);
-        if (exists) {
-          return {
-            ...prev,
-            bucketList: prev.bucketList.filter((item) => item.destId !== destId),
-          };
-        }
+      const existing = cloudWorkspace.bucketList.find((item) => item.destId === destId);
+      if (existing) {
+        const nextBucket = cloudWorkspace.bucketList.filter((item) => item.id !== existing.id);
+        setCloudWorkspace((prev) => ({ ...prev, bucketList: nextBucket }));
+        pushSummaryCounts(nextBucket, cloudWorkspace.checklists);
+        void deleteCloudBucketItem(currentUser.id, existing.id).catch((err) =>
+          setSyncError(formatSyncError(err)),
+        );
+      } else {
         const entry: BucketListItem = {
           id: `bkt-${destId}-${Date.now()}`,
           destId,
@@ -731,130 +1130,227 @@ export default function App() {
           image: dest.image,
           createdAt: new Date().toISOString(),
         };
-        return { ...prev, bucketList: [entry, ...prev.bucketList] };
-      });
+        const nextBucket = [entry, ...cloudWorkspace.bucketList];
+        setCloudWorkspace((prev) => ({ ...prev, bucketList: nextBucket }));
+        pushSummaryCounts(nextBucket, cloudWorkspace.checklists);
+        trackFeatureEvent('trip_planner_use', { destId, route: 'destination', detail: 'bucket_save' });
+        void createCloudBucketItem(currentUser.id, entry, 0)
+          .then(() =>
+            nextBucket.length > 1
+              ? reorderCloudBucketItems(
+                  currentUser.id,
+                  nextBucket.map((b) => b.id),
+                )
+              : undefined,
+          )
+          .catch((err) => setSyncError(formatSyncError(err)));
+      }
     },
-    [currentUser, handleOpenAuth],
+    [currentUser, cloudWorkspace, handleOpenAuth, pushSummaryCounts],
   );
 
-  const handleAddBucketItem = useCallback((item: Omit<BucketListItem, 'id' | 'createdAt'>) => {
-    const entry: BucketListItem = {
-      ...item,
-      id: `bkt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      createdAt: new Date().toISOString(),
-    };
-    setWorkspace((prev) => ({ ...prev, bucketList: [entry, ...prev.bucketList] }));
-  }, []);
+  const handleAddBucketItem = useCallback(
+    (item: Omit<BucketListItem, 'id' | 'createdAt'>) => {
+      if (!currentUser) return;
+      const entry: BucketListItem = {
+        ...item,
+        id: `bkt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        createdAt: new Date().toISOString(),
+      };
+      const nextBucket = [entry, ...cloudWorkspace.bucketList];
+      setCloudWorkspace((prev) => ({ ...prev, bucketList: nextBucket }));
+      pushSummaryCounts(nextBucket, cloudWorkspace.checklists);
+      void createCloudBucketItem(currentUser.id, entry, 0)
+        .then(() =>
+          nextBucket.length > 1
+            ? reorderCloudBucketItems(
+                currentUser.id,
+                nextBucket.map((b) => b.id),
+              )
+            : undefined,
+        )
+        .catch((err) => setSyncError(formatSyncError(err)));
+    },
+    [currentUser, cloudWorkspace, pushSummaryCounts],
+  );
 
   const handleUpdateBucketItem = useCallback(
     (
       id: string,
       updates: Partial<Pick<BucketListItem, 'status' | 'targetDate' | 'notes' | 'name' | 'location'>>,
     ) => {
-      setWorkspace((prev) => ({
-        ...prev,
-        bucketList: prev.bucketList.map((item) =>
-          item.id === id ? { ...item, ...updates } : item,
-        ),
-      }));
+      if (!currentUser) return;
+      const nextBucket = cloudWorkspace.bucketList.map((item) =>
+        item.id === id ? { ...item, ...updates } : item,
+      );
+      setCloudWorkspace((prev) => ({ ...prev, bucketList: nextBucket }));
+      if (updates.status) {
+        pushSummaryCounts(nextBucket, cloudWorkspace.checklists);
+      }
+      void updateCloudBucketItem(currentUser.id, id, updates).catch((err) =>
+        setSyncError(formatSyncError(err)),
+      );
     },
-    [],
+    [currentUser, cloudWorkspace, pushSummaryCounts],
   );
 
-  const handleRemoveBucketItem = useCallback((id: string) => {
-    setWorkspace((prev) => ({
-      ...prev,
-      bucketList: prev.bucketList.filter((item) => item.id !== id),
-    }));
-  }, []);
+  const handleRemoveBucketItem = useCallback(
+    (id: string) => {
+      if (!currentUser) return;
+      const nextBucket = cloudWorkspace.bucketList.filter((item) => item.id !== id);
+      setCloudWorkspace((prev) => ({ ...prev, bucketList: nextBucket }));
+      pushSummaryCounts(nextBucket, cloudWorkspace.checklists);
+      void deleteCloudBucketItem(currentUser.id, id).catch((err) =>
+        setSyncError(formatSyncError(err)),
+      );
+    },
+    [currentUser, cloudWorkspace, pushSummaryCounts],
+  );
 
-  const handleMoveBucketItem = useCallback((id: string, direction: 'up' | 'down') => {
-    setWorkspace((prev) => {
-      const idx = prev.bucketList.findIndex((i) => i.id === id);
-      if (idx === -1) return prev;
+  const handleMoveBucketItem = useCallback(
+    (id: string, direction: 'up' | 'down') => {
+      if (!currentUser) return;
+      const idx = cloudWorkspace.bucketList.findIndex((i) => i.id === id);
+      if (idx === -1) return;
       const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= prev.bucketList.length) return prev;
-      const next = [...prev.bucketList];
-      const [moved] = next.splice(idx, 1);
-      next.splice(targetIdx, 0, moved);
-      return { ...prev, bucketList: next };
-    });
-  }, []);
+      if (targetIdx < 0 || targetIdx >= cloudWorkspace.bucketList.length) return;
+      const nextBucket = [...cloudWorkspace.bucketList];
+      const [moved] = nextBucket.splice(idx, 1);
+      nextBucket.splice(targetIdx, 0, moved);
+      setCloudWorkspace((prev) => ({ ...prev, bucketList: nextBucket }));
+      void reorderCloudBucketItems(
+        currentUser.id,
+        nextBucket.map((b) => b.id),
+      ).catch((err) => setSyncError(formatSyncError(err)));
+    },
+    [currentUser, cloudWorkspace.bucketList],
+  );
 
-  // Multi-trek Checklist handlers
-  const updateActiveChecklist = useCallback((updater: (list: TrekChecklist) => TrekChecklist) => {
-    setWorkspace((prev) => ({
-      ...prev,
-      checklists: prev.checklists.map((list) =>
-        list.id === prev.activeChecklistId
-          ? { ...updater(list), updatedAt: new Date().toISOString() }
-          : list,
-      ),
-    }));
-  }, []);
+  // Per-trek Checklist CRUD (Firestore for signed-in users, localStorage for guests)
+  const mutateActiveChecklistItems = useCallback(
+    (updater: (list: TrekChecklist) => { items: ChecklistItem[]; templateKey: ChecklistTemplateKey }) => {
+      if (currentUser) {
+        setCloudWorkspace((prev) => {
+          const target =
+            prev.checklists.find((l) => l.id === prev.activeChecklistId) ?? prev.checklists[0];
+          const updated = updater(target);
+          scheduleChecklistSync(currentUser.id, target.id, updated.items, updated.templateKey);
+          return {
+            ...prev,
+            checklists: prev.checklists.map((l) =>
+              l.id === target.id
+                ? {
+                    ...l,
+                    items: updated.items,
+                    templateKey: updated.templateKey,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : l,
+            ),
+          };
+        });
+      } else {
+        updateGuestWorkspace((prev) => {
+          const target =
+            prev.checklists.find((l) => l.id === prev.activeChecklistId) ?? prev.checklists[0];
+          const updated = updater(target);
+          return {
+            ...prev,
+            checklists: prev.checklists.map((l) =>
+              l.id === target.id
+                ? {
+                    ...l,
+                    items: updated.items,
+                    templateKey: updated.templateKey,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : l,
+            ),
+          };
+        });
+      }
+    },
+    [currentUser, scheduleChecklistSync, updateGuestWorkspace],
+  );
 
-  const handleSelectChecklist = useCallback((id: string) => {
-    setWorkspace((prev) => ({ ...prev, activeChecklistId: id }));
-  }, []);
+  const handleSelectChecklist = useCallback(
+    (id: string) => {
+      flushChecklistSync();
+      if (currentUser) {
+        setCloudWorkspace((prev) => ({ ...prev, activeChecklistId: id }));
+      } else {
+        updateGuestWorkspace((prev) => ({ ...prev, activeChecklistId: id }));
+      }
+    },
+    [currentUser, flushChecklistSync, updateGuestWorkspace],
+  );
 
   const handleOpenChecklistById = useCallback(
     (id: string) => {
-      setWorkspace((prev) => ({ ...prev, activeChecklistId: id }));
+      handleSelectChecklist(id);
       pushRoute('checklist');
     },
-    [pushRoute],
+    [handleSelectChecklist, pushRoute],
+  );
+
+  const addCreatedChecklist = useCallback(
+    (created: TrekChecklist, shouldNavigate = false) => {
+      flushChecklistSync();
+      if (currentUser) {
+        const nextChecklists = [created, ...cloudWorkspace.checklists];
+        setCloudWorkspace((prev) => ({
+          ...prev,
+          checklists: nextChecklists,
+          activeChecklistId: created.id,
+        }));
+        pushSummaryCounts(cloudWorkspace.bucketList, nextChecklists);
+        void createCloudChecklist(currentUser.id, created).catch((err) =>
+          setSyncError(formatSyncError(err)),
+        );
+      } else {
+        updateGuestWorkspace((prev) => ({
+          ...prev,
+          checklists: [created, ...prev.checklists],
+          activeChecklistId: created.id,
+        }));
+      }
+      if (shouldNavigate) pushRoute('checklist');
+    },
+    [currentUser, cloudWorkspace, flushChecklistSync, pushSummaryCounts, updateGuestWorkspace, pushRoute],
   );
 
   const handleCreateDestChecklist = useCallback(
     (destId: DestinationId, customTitle?: string, targetDate = '') => {
-      const created = createChecklistFromDestination(destId, customTitle, targetDate);
-      setWorkspace((prev) => ({
-        ...prev,
-        checklists: [created, ...prev.checklists],
-        activeChecklistId: created.id,
-      }));
+      trackFeatureEvent('checklist_interaction', { destId, route: 'checklist', detail: 'create_dest' });
+      addCreatedChecklist(createChecklistFromDestination(destId, customTitle, targetDate));
     },
-    [],
+    [addCreatedChecklist],
   );
 
   const handleOpenOrCreateDestChecklist = useCallback(
     (destId: DestinationId, customTitle?: string) => {
-      setWorkspace((prev) => {
-        const existing = prev.checklists.find((l) => l.destId === destId);
-        if (existing) {
-          return { ...prev, activeChecklistId: existing.id };
-        }
-        const created = createChecklistFromDestination(destId, customTitle);
-        return {
-          ...prev,
-          checklists: [created, ...prev.checklists],
-          activeChecklistId: created.id,
-        };
-      });
-      pushRoute('checklist');
+      const existing = workspace.checklists.find((l) => l.destId === destId);
+      if (existing) {
+        handleOpenChecklistById(existing.id);
+        return;
+      }
+      addCreatedChecklist(createChecklistFromDestination(destId, customTitle), true);
     },
-    [pushRoute],
+    [workspace.checklists, handleOpenChecklistById, addCreatedChecklist],
   );
 
   const handleOpenOrCreateNamedChecklist = useCallback(
     (title: string, targetDate = '') => {
-      setWorkspace((prev) => {
-        const existing = prev.checklists.find(
-          (l) => l.title.toLowerCase() === title.trim().toLowerCase(),
-        );
-        if (existing) {
-          return { ...prev, activeChecklistId: existing.id };
-        }
-        const created = createChecklistFromTemplate(title, 'standard', targetDate);
-        return {
-          ...prev,
-          checklists: [created, ...prev.checklists],
-          activeChecklistId: created.id,
-        };
-      });
-      pushRoute('checklist');
+      const existing = workspace.checklists.find(
+        (l) => l.title.toLowerCase() === title.trim().toLowerCase(),
+      );
+      if (existing) {
+        handleOpenChecklistById(existing.id);
+        return;
+      }
+      addCreatedChecklist(createChecklistFromTemplate(title, 'standard', targetDate), true);
     },
-    [pushRoute],
+    [workspace.checklists, handleOpenChecklistById, addCreatedChecklist],
   );
 
   const handleCreateCustomChecklist = useCallback(
@@ -865,33 +1361,49 @@ export default function App() {
       notes: string,
       shouldNavigate = false,
     ) => {
-      const created = createChecklistFromTemplate(title, template, targetDate, notes);
-      setWorkspace((prev) => ({
-        ...prev,
-        checklists: [created, ...prev.checklists],
-        activeChecklistId: created.id,
-      }));
-      if (shouldNavigate) pushRoute('checklist');
+      addCreatedChecklist(
+        createChecklistFromTemplate(title, template, targetDate, notes),
+        shouldNavigate,
+      );
     },
-    [pushRoute],
+    [addCreatedChecklist],
   );
 
   const handleUpdateChecklistMeta = useCallback(
     (id: string, updates: Partial<Pick<TrekChecklist, 'title' | 'targetDate' | 'notes'>>) => {
-      setWorkspace((prev) => ({
-        ...prev,
-        checklists: prev.checklists.map((list) =>
-          list.id === id ? { ...list, ...updates, updatedAt: new Date().toISOString() } : list,
-        ),
-      }));
+      if (currentUser) {
+        const current = cloudWorkspace.checklists.find((l) => l.id === id);
+        if (!current) return;
+        const merged = {
+          title: updates.title ?? current.title,
+          targetDate: updates.targetDate ?? current.targetDate,
+          notes: updates.notes ?? current.notes,
+        };
+        setCloudWorkspace((prev) => ({
+          ...prev,
+          checklists: prev.checklists.map((l) =>
+            l.id === id ? { ...l, ...merged, updatedAt: new Date().toISOString() } : l,
+          ),
+        }));
+        void updateCloudChecklistMeta(currentUser.id, id, merged).catch((err) =>
+          setSyncError(formatSyncError(err)),
+        );
+      } else {
+        updateGuestWorkspace((prev) => ({
+          ...prev,
+          checklists: prev.checklists.map((l) =>
+            l.id === id ? { ...l, ...updates, updatedAt: new Date().toISOString() } : l,
+          ),
+        }));
+      }
     },
-    [],
+    [currentUser, cloudWorkspace.checklists, updateGuestWorkspace],
   );
 
-  const handleDuplicateChecklist = useCallback((id: string) => {
-    setWorkspace((prev) => {
-      const source = prev.checklists.find((l) => l.id === id);
-      if (!source) return prev;
+  const handleDuplicateChecklist = useCallback(
+    (id: string) => {
+      const source = workspace.checklists.find((l) => l.id === id);
+      if (!source) return;
       const copy: TrekChecklist = {
         ...source,
         id: `chk-copy-${Date.now()}`,
@@ -899,47 +1411,66 @@ export default function App() {
         items: source.items.map((item, idx) => ({ ...item, id: Date.now() + idx })),
         updatedAt: new Date().toISOString(),
       };
-      return {
-        ...prev,
-        checklists: [copy, ...prev.checklists],
-        activeChecklistId: copy.id,
-      };
-    });
-  }, []);
+      addCreatedChecklist(copy);
+    },
+    [workspace.checklists, addCreatedChecklist],
+  );
 
-  const handleDeleteChecklist = useCallback((id: string) => {
-    setWorkspace((prev) => {
-      if (prev.checklists.length <= 1) return prev;
-      const remaining = prev.checklists.filter((l) => l.id !== id);
-      const nextActive =
-        prev.activeChecklistId === id ? remaining[0].id : prev.activeChecklistId;
-      return { ...prev, checklists: remaining, activeChecklistId: nextActive };
-    });
-  }, []);
+  const handleDeleteChecklist = useCallback(
+    (id: string) => {
+      if (workspace.checklists.length <= 1) return;
+      flushChecklistSync();
+      const remaining = workspace.checklists.filter((l) => l.id !== id);
+      const nextActive = workspace.activeChecklistId === id ? remaining[0].id : workspace.activeChecklistId;
+      if (currentUser) {
+        setCloudWorkspace((prev) => ({
+          ...prev,
+          checklists: remaining,
+          activeChecklistId: nextActive,
+        }));
+        pushSummaryCounts(cloudWorkspace.bucketList, remaining);
+        void deleteCloudChecklist(currentUser.id, id).catch((err) =>
+          setSyncError(formatSyncError(err)),
+        );
+      } else {
+        updateGuestWorkspace((prev) => ({
+          ...prev,
+          checklists: remaining,
+          activeChecklistId: nextActive,
+        }));
+      }
+    },
+    [workspace, currentUser, cloudWorkspace.bucketList, flushChecklistSync, pushSummaryCounts, updateGuestWorkspace],
+  );
 
   const handleApplyTemplateToActive = useCallback(
     (nextKey: ChecklistTemplateKey) => {
-      updateActiveChecklist((list) => ({
-        ...list,
+      mutateActiveChecklistItems(() => ({
         templateKey: nextKey,
         items: normalizeChecklistItems(
           CHECKLIST_TEMPLATES[nextKey].map((item, idx) => ({ ...item, id: Date.now() + idx })),
         ),
       }));
     },
-    [updateActiveChecklist],
+    [mutateActiveChecklistItems],
   );
 
   const handleToggleChecklistItem = useCallback(
     (id: number) => {
-      updateActiveChecklist((list) => ({
-        ...list,
+      trackFeatureEvent('checklist_interaction', {
+        destId: activeChecklist.destId ?? '',
+        route,
+        detail: 'toggle_item',
+        cooldownMs: 25_000,
+      });
+      mutateActiveChecklistItems((list) => ({
+        templateKey: list.templateKey,
         items: list.items.map((item) =>
           item.id === id ? { ...item, packed: !item.packed } : item,
         ),
       }));
     },
-    [updateActiveChecklist],
+    [mutateActiveChecklistItems, activeChecklist.destId, route],
   );
 
   const handleAddChecklistItem = useCallback(
@@ -949,8 +1480,8 @@ export default function App() {
       quantity: number,
       notes: string,
     ) => {
-      updateActiveChecklist((list) => ({
-        ...list,
+      mutateActiveChecklistItems((list) => ({
+        templateKey: list.templateKey,
         items: [
           {
             id: Date.now(),
@@ -962,10 +1493,10 @@ export default function App() {
             custom: true,
           },
           ...list.items,
-        ],
+        ].slice(0, 150),
       }));
     },
-    [updateActiveChecklist],
+    [mutateActiveChecklistItems],
   );
 
   const handleUpdateChecklistItem = useCallback(
@@ -973,38 +1504,61 @@ export default function App() {
       id: number,
       updates: Partial<Pick<ChecklistItem, 'name' | 'category' | 'quantity' | 'notes'>>,
     ) => {
-      updateActiveChecklist((list) => ({
-        ...list,
+      mutateActiveChecklistItems((list) => ({
+        templateKey: list.templateKey,
         items: list.items.map((item) => (item.id === id ? { ...item, ...updates } : item)),
       }));
     },
-    [updateActiveChecklist],
+    [mutateActiveChecklistItems],
   );
 
   const handleRemoveChecklistItem = useCallback(
     (id: number) => {
-      updateActiveChecklist((list) => ({
-        ...list,
+      mutateActiveChecklistItems((list) => ({
+        templateKey: list.templateKey,
         items: list.items.filter((item) => item.id !== id),
       }));
     },
-    [updateActiveChecklist],
+    [mutateActiveChecklistItems],
   );
 
   const handleSetAllPacked = useCallback(
     (packed: boolean) => {
-      updateActiveChecklist((list) => ({
-        ...list,
+      mutateActiveChecklistItems((list) => ({
+        templateKey: list.templateKey,
         items: list.items.map((item) => ({ ...item, packed })),
       }));
     },
-    [updateActiveChecklist],
+    [mutateActiveChecklistItems],
   );
 
-  // Community story handlers
-  const handleAddStory = useCallback((story: CommunityStory) => {
-    setStories((prev) => [story, ...prev]);
-  }, []);
+  // Community Post, Like & Comment handlers
+  const handleAddStory = useCallback(
+    (story: CommunityStory) => {
+      if (!currentUser) return;
+      const cloudPost: CloudPost = {
+        ...story,
+        authorId: currentUser.id,
+        authorName: currentUser.displayName,
+        handle: currentUser.handle,
+        authorAvatar: currentUser.avatar,
+        isCloud: true,
+        likesCount: 0,
+        commentsCount: 0,
+        likedByMe: false,
+        likes: [],
+        comments: [],
+        commentsLoaded: true,
+        createdAtMs: Date.now(),
+      };
+      setCloudPosts((prev) => [cloudPost, ...prev]);
+      void createCloudPost(cloudPost, currentUser.id).catch((err) => {
+        setSyncError(formatSyncError(err));
+        setCloudPosts((prev) => prev.filter((p) => p.id !== cloudPost.id));
+      });
+    },
+    [currentUser],
+  );
 
   const handleUpdateStory = useCallback(
     (
@@ -1013,91 +1567,196 @@ export default function App() {
         Pick<CommunityStory, 'title' | 'quote' | 'date' | 'spend' | 'rating' | 'image'>
       >,
     ) => {
-      setStories((prev) =>
-        prev.map((story) => (story.id === storyId ? { ...story, ...updates } : story)),
+      setCloudPosts((prev) =>
+        prev.map((post) => (post.id === storyId ? { ...post, ...updates } : post)),
       );
+      void updateCloudPost(storyId, updates).catch((err) => setSyncError(formatSyncError(err)));
     },
     [],
   );
 
   const handleDeleteStory = useCallback((storyId: string) => {
-    setStories((prev) => prev.filter((story) => story.id !== storyId));
+    setCloudPosts((prev) => prev.filter((post) => post.id !== storyId));
+    void deleteCloudPost(storyId).catch((err) => setSyncError(formatSyncError(err)));
   }, []);
 
   const handleToggleLike = useCallback(
     (storyId: string) => {
       if (!currentUser) return;
-      setStories((prev) =>
-        prev.map((story) => {
-          if (story.id !== storyId) return story;
-          const likes = story.likes ?? [];
-          const hasLiked = likes.includes(currentUser.id);
+      const targetCloud = cloudPosts.find((p) => p.id === storyId);
+      if (targetCloud) {
+        const wasLiked = targetCloud.likedByMe;
+        setCloudPosts((prev) =>
+          prev.map((p) =>
+            p.id === storyId
+              ? {
+                  ...p,
+                  likedByMe: !wasLiked,
+                  likesCount: Math.max(0, p.likesCount + (wasLiked ? -1 : 1)),
+                }
+              : p,
+          ),
+        );
+        void toggleCloudPostLike(storyId, currentUser.id, wasLiked).catch((err) => {
+          setSyncError(formatSyncError(err));
+          setCloudPosts((prev) =>
+            prev.map((p) =>
+              p.id === storyId
+                ? {
+                    ...p,
+                    likedByMe: wasLiked,
+                    likesCount: targetCloud.likesCount,
+                  }
+                : p,
+            ),
+          );
+        });
+        return;
+      }
+
+      // Local-only showcase sample story interaction
+      setSampleStories((prev) =>
+        prev.map((st) => {
+          if (st.id !== storyId) return st;
+          const wasLiked = Boolean(st.likedByMe);
           return {
-            ...story,
-            likes: hasLiked
-              ? likes.filter((id) => id !== currentUser.id)
-              : [...likes, currentUser.id],
+            ...st,
+            likedByMe: !wasLiked,
+            likesCount: Math.max(0, (st.likesCount ?? 0) + (wasLiked ? -1 : 1)),
           };
         }),
       );
     },
-    [currentUser],
+    [currentUser, cloudPosts],
+  );
+
+  const handleExpandComments = useCallback(
+    (storyId: string) => {
+      const target = cloudPosts.find((p) => p.id === storyId);
+      if (!target || target.commentsLoaded) return;
+      void fetchPostComments(storyId)
+        .then((comments) => {
+          setCloudPosts((prev) =>
+            prev.map((p) => (p.id === storyId ? { ...p, comments, commentsLoaded: true } : p)),
+          );
+        })
+        .catch((err) => setSyncError(formatSyncError(err)));
+    },
+    [cloudPosts],
   );
 
   const handleAddComment = useCallback(
     (storyId: string, text: string) => {
       if (!currentUser) return;
+      const commentId = `cmt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const comment: PostComment = {
-        id: `cmt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: commentId,
         authorId: currentUser.id,
         authorName: currentUser.displayName,
         authorHandle: currentUser.handle,
         authorAvatar: currentUser.avatar,
-        text,
+        text: text.trim().slice(0, 400),
         createdAt: formatShortDate(),
       };
-      setStories((prev) =>
-        prev.map((story) =>
-          story.id === storyId
-            ? { ...story, comments: [...(story.comments ?? []), comment] }
-            : story,
+
+      const isCloudPost = cloudPosts.some((p) => p.id === storyId);
+      if (isCloudPost) {
+        setCloudPosts((prev) =>
+          prev.map((p) =>
+            p.id === storyId
+              ? {
+                  ...p,
+                  comments: [...(p.comments ?? []), comment],
+                  commentsCount: p.commentsCount + 1,
+                  commentsLoaded: true,
+                }
+              : p,
+          ),
+        );
+        void addCloudPostComment(storyId, commentId, currentUser, comment.text).catch((err) => {
+          setSyncError(formatSyncError(err));
+          setCloudPosts((prev) =>
+            prev.map((p) =>
+              p.id === storyId
+                ? {
+                    ...p,
+                    comments: (p.comments ?? []).filter((c) => c.id !== commentId),
+                    commentsCount: Math.max(0, p.commentsCount - 1),
+                  }
+                : p,
+            ),
+          );
+        });
+        return;
+      }
+
+      setSampleStories((prev) =>
+        prev.map((st) =>
+          st.id === storyId
+            ? {
+                ...st,
+                comments: [...(st.comments ?? []), comment],
+                commentsCount: (st.commentsCount ?? 0) + 1,
+              }
+            : st,
         ),
       );
     },
-    [currentUser],
+    [currentUser, cloudPosts],
   );
 
-  const handleDeleteComment = useCallback((storyId: string, commentId: string) => {
-    setStories((prev) =>
-      prev.map((story) =>
-        story.id === storyId
-          ? { ...story, comments: (story.comments ?? []).filter((c) => c.id !== commentId) }
-          : story,
-      ),
-    );
-  }, []);
+  const handleDeleteComment = useCallback(
+    (storyId: string, commentId: string) => {
+      const isCloudPost = cloudPosts.some((p) => p.id === storyId);
+      if (isCloudPost) {
+        setCloudPosts((prev) =>
+          prev.map((p) =>
+            p.id === storyId
+              ? {
+                  ...p,
+                  comments: (p.comments ?? []).filter((c) => c.id !== commentId),
+                  commentsCount: Math.max(0, p.commentsCount - 1),
+                }
+              : p,
+          ),
+        );
+        void deleteCloudPostComment(storyId, commentId).catch((err) =>
+          setSyncError(formatSyncError(err)),
+        );
+        return;
+      }
+
+      setSampleStories((prev) =>
+        prev.map((st) =>
+          st.id === storyId
+            ? {
+                ...st,
+                comments: (st.comments ?? []).filter((c) => c.id !== commentId),
+                commentsCount: Math.max(0, (st.commentsCount ?? 0) - 1),
+              }
+            : st,
+        ),
+      );
+    },
+    [cloudPosts],
+  );
 
   const currentUserPosts = useMemo(
-    () => (currentUser ? stories.filter((s) => s.authorId === currentUser.id) : []),
-    [stories, currentUser],
+    () => (currentUser ? cloudPosts.filter((s) => s.authorId === currentUser.id) : []),
+    [cloudPosts, currentUser],
   );
 
-  const profileTarget: UserProfile | null = viewedProfileId
-    ? (usersById[viewedProfileId] ?? null)
+  const profileTarget: CloudUserProfile | null = viewedProfileId
+    ? (profileCache[viewedProfileId] ?? null)
     : currentUser;
   const isViewingOwnProfile = Boolean(currentUser && profileTarget?.id === currentUser.id);
   const profilePosts = useMemo(
-    () => (profileTarget ? stories.filter((s) => s.authorId === profileTarget.id) : []),
-    [stories, profileTarget],
+    () => (profileTarget ? cloudPosts.filter((s) => s.authorId === profileTarget.id) : []),
+    [cloudPosts, profileTarget],
   );
-  const profileWorkspace = useMemo(() => {
-    if (!profileTarget) return null;
-    if (isViewingOwnProfile) return workspace;
-    return loadWorkspace(profileTarget.id);
-  }, [profileTarget, isViewingOwnProfile, workspace]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body">
+    <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body overflow-x-clip">
       <Navbar
         activeRoute={route}
         themeMode={themeMode}
@@ -1110,11 +1769,34 @@ export default function App() {
         onLogout={handleLogout}
       />
 
+      <OfflineBanner onNavigate={navigate} />
+
+      {syncError && (
+        <div
+          role="alert"
+          className="bg-error/15 border-b border-error/40 text-error px-gutter-md py-2.5"
+        >
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-gutter-sm font-body text-body-sm">
+            <span>{syncError}</span>
+            <button
+              type="button"
+              onClick={() => setSyncError(null)}
+              aria-label="Dismiss error banner"
+              className="shrink-0 hover:opacity-80 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                close
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {route === 'home' && (
         <HomePage
           checklistItems={activeChecklist.items}
           onToggleChecklistItem={handleToggleChecklistItem}
-          stories={stories}
+          stories={allStories}
           onNavigate={navigate}
           onSelectDestination={handleSelectDestination}
           onOpenBudgetWithDest={handleOpenBudgetWithDest}
@@ -1127,10 +1809,20 @@ export default function App() {
       {route === 'destination' && (
         <DestinationDetailPage
           destinationId={selectedDestId}
+          customRouteId={selectedCustomRouteId}
+          trailMapsByDest={trailMapsByDest}
+          customTrailMaps={customTrailMaps}
+          themeMode={themeMode}
+          currentUser={currentUser}
+          isAdmin={userIsMapAdmin}
           isSavedInBucket={savedDestIds.has(selectedDestId)}
           onToggleBucketDest={handleToggleBucketDest}
           onSelectDestination={handleSelectDestination}
+          onSelectCustomRoute={handleSelectCustomRoute}
           onNavigate={navigate}
+          onOpenAuth={(mode) => handleOpenAuth(mode)}
+          onOpenPhoto={setLightboxPhoto}
+          onOpenAdminMaps={() => handleOpenDashboard('map-manager')}
           onOpenBudgetWithDest={handleOpenBudgetWithDest}
           onOpenChecklistForDest={(id) => handleOpenOrCreateDestChecklist(id)}
         />
@@ -1155,7 +1847,16 @@ export default function App() {
           onUpdateItem={handleUpdateChecklistItem}
           onRemoveItem={handleRemoveChecklistItem}
           onSetAllPacked={handleSetAllPacked}
+          onShareChecklist={(list) => setShareModalChecklist(list)}
           onNavigate={navigate}
+        />
+      )}
+
+      {route === 'shared-checklist' && (
+        <SharedChecklistPage
+          shareId={sharedChecklistId}
+          onCreateOwnChecklist={() => navigate('checklist')}
+          onGoHome={() => navigate('home')}
         />
       )}
 
@@ -1171,10 +1872,11 @@ export default function App() {
         <CommunityStoriesPage
           currentUser={currentUser}
           usersById={usersById}
-          stories={stories}
+          stories={allStories}
           onAddStory={handleAddStory}
           onDeleteStory={handleDeleteStory}
           onToggleLike={handleToggleLike}
+          onExpandComments={handleExpandComments}
           onAddComment={handleAddComment}
           onDeleteComment={handleDeleteComment}
           onSelectDestination={handleSelectDestination}
@@ -1188,12 +1890,14 @@ export default function App() {
 
       {route === 'auth' && (
         <AuthPage
-          key={authMode}
-          initialMode={authMode}
           notice={authNotice}
-          onLogin={handleLogin}
-          onSignUp={handleSignUp}
-          onDemoLogin={handleDemoLogin}
+          pendingVerificationEmail={pendingVerificationEmail}
+          onGoogleSignIn={handleGoogleSignIn}
+          onEmailSignIn={handleEmailSignIn}
+          onEmailSignUp={handleEmailSignUp}
+          onCheckVerification={handleCheckVerification}
+          onResendVerification={handleResendVerification}
+          onCancelVerification={handleCancelVerification}
           onNavigate={navigate}
         />
       )}
@@ -1201,13 +1905,41 @@ export default function App() {
       {route === 'dashboard' && currentUser && (
         <DashboardPage
           user={currentUser}
+          isAdmin={userIsMapAdmin}
+          adminUnreadCount={adminUnreadCount}
+          onAdminUnreadCountChange={setAdminUnreadCount}
+          cloudTrailMaps={cloudTrailMaps}
+          onTrailMapsChanged={(rows) => {
+            const next: Record<string, TrailMapRecord> = {};
+            for (const r of rows) {
+              if (r.published || userIsMapAdmin) {
+                next[r.destinationId] = r;
+              }
+            }
+            setCloudTrailMaps(next);
+          }}
+          onPreviewTrailMap={(destId) => {
+            if (isDestinationId(destId)) {
+              setSelectedCustomRouteId(null);
+              setSelectedDestId(destId);
+              navigate('destination', 'trail-maps');
+            } else {
+              setSelectedCustomRouteId(destId);
+              setRoute('destination');
+              window.setTimeout(() => {
+                document
+                  .getElementById('trail-maps')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 80);
+            }
+          }}
           activeTab={dashboardTab}
           onChangeTab={(tab) => {
             setDashboardTab(tab);
             pushRoute('dashboard', { dashboardTab: tab });
           }}
-          bucketList={workspace.bucketList}
-          checklists={workspace.checklists}
+          bucketList={cloudWorkspace.bucketList}
+          checklists={cloudWorkspace.checklists}
           userPosts={currentUserPosts}
           themeMode={themeMode}
           accentPreset={accentPreset}
@@ -1224,6 +1956,7 @@ export default function App() {
             handleCreateCustomChecklist(title, template, date, notes, true)
           }
           onDeleteChecklist={handleDeleteChecklist}
+          onShareChecklist={(list) => setShareModalChecklist(list)}
           onAddStory={handleAddStory}
           onUpdateStory={handleUpdateStory}
           onDeleteStory={handleDeleteStory}
@@ -1238,11 +1971,14 @@ export default function App() {
 
       {route === 'dashboard' && !currentUser && (
         <AuthPage
-          initialMode="login"
-          notice="Log in or create an account to open your personal dashboard."
-          onLogin={handleLogin}
-          onSignUp={handleSignUp}
-          onDemoLogin={handleDemoLogin}
+          notice="Sign in with Google or verified email to open your personal dashboard."
+          pendingVerificationEmail={pendingVerificationEmail}
+          onGoogleSignIn={handleGoogleSignIn}
+          onEmailSignIn={handleEmailSignIn}
+          onEmailSignUp={handleEmailSignUp}
+          onCheckVerification={handleCheckVerification}
+          onResendVerification={handleResendVerification}
+          onCancelVerification={handleCancelVerification}
           onNavigate={navigate}
         />
       )}
@@ -1253,10 +1989,20 @@ export default function App() {
           isOwnProfile={isViewingOwnProfile}
           posts={profilePosts}
           completedCount={
-            profileWorkspace?.bucketList.filter((i) => i.status === 'completed').length ?? 0
+            isViewingOwnProfile
+              ? cloudWorkspace.bucketList.filter((i) => i.status === 'completed').length
+              : (profileTarget?.completedCount ?? 0)
           }
-          savedCount={profileWorkspace?.bucketList.length ?? 0}
-          checklistCount={profileWorkspace?.checklists.length ?? 0}
+          savedCount={
+            isViewingOwnProfile
+              ? cloudWorkspace.bucketList.length
+              : (profileTarget?.savedCount ?? 0)
+          }
+          checklistCount={
+            isViewingOwnProfile
+              ? cloudWorkspace.checklists.length
+              : (profileTarget?.checklistCount ?? 0)
+          }
           themeMode={themeMode}
           accentPreset={accentPreset}
           onChangeTheme={setThemeMode}
@@ -1270,6 +2016,66 @@ export default function App() {
       )}
 
       <Footer onNavigate={navigate} />
+
+      <MakuChatbot
+        firebaseUser={firebaseUser}
+        currentUser={currentUser}
+        route={route}
+        activeDestId={selectedDestId}
+        activeCustomRoute={
+          selectedCustomRouteId ? (trailMapsByDest[selectedCustomRouteId] ?? null) : null
+        }
+        bucketList={workspace.bucketList}
+        checklists={workspace.checklists}
+        publishedPostCount={currentUserPosts.length}
+        onSelectDestination={handleSelectDestination}
+        onOpenTrailMap={(destId) => {
+          setSelectedCustomRouteId(null);
+          setSelectedDestId(destId);
+          pushRoute('destination', { destId, sectionId: 'trail-maps' });
+        }}
+        onOpenChecklist={(destId) => {
+          if (destId) {
+            handleOpenOrCreateDestChecklist(destId);
+          } else {
+            navigate('checklist');
+          }
+        }}
+        onOpenBudget={(destId) => {
+          if (destId) {
+            handleOpenBudgetWithDest(destId);
+          } else {
+            navigate('budget');
+          }
+        }}
+        onOpenDashboard={(tab) => handleOpenDashboard(tab ?? 'overview')}
+        onNavigate={navigate}
+        onOpenAuth={() =>
+          handleOpenAuth(
+            'login',
+            'Sign in with Google so MAKU can tailor trekking advice to your bucket list and gear checklists.',
+          )
+        }
+      />
+
+      {shareModalChecklist && (
+        <ShareChecklistModal
+          checklist={shareModalChecklist}
+          currentUser={currentUser}
+          onClose={() => setShareModalChecklist(null)}
+          onRequireAuth={() => {
+            setShareModalChecklist(null);
+            handleOpenAuth(
+              'login',
+              'Sign in with Google or verified email to generate a public shareable checklist link.',
+            );
+          }}
+          onPreviewSharedLink={(id) => {
+            setShareModalChecklist(null);
+            pushSharedChecklist(id);
+          }}
+        />
+      )}
 
       <PhotoLightbox photo={lightboxPhoto} onClose={() => setLightboxPhoto(null)} />
     </div>

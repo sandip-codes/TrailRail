@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { DashboardTab, ThemeMode, UserProfile } from '../data/accountStore';
 import type { RouteName } from '../data/trailData';
 import { UserAvatar } from './UserAvatar';
+import { PWAInstallButton } from './pwa/PWAInstallButton';
 
 interface NavbarProps {
   activeRoute: RouteName;
@@ -73,7 +74,7 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-xs border-b border-outline-variant">
+    <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-xs border-b border-outline-variant pt-[env(safe-area-inset-top)]">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
         <button
           type="button"
@@ -122,6 +123,13 @@ export function Navbar({
           </button>
           <button
             type="button"
+            onClick={() => go('destination', 'trail-maps')}
+            className="font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change font-medium whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Trail Maps
+          </button>
+          <button
+            type="button"
             onClick={() => go('checklist')}
             className={navLinkClass(activeRoute === 'checklist')}
           >
@@ -156,6 +164,8 @@ export function Navbar({
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton variant="navbar" />
+
           {/* Light / Dark Mode Toggle */}
           <button
             type="button"
@@ -350,6 +360,13 @@ export function Navbar({
             </button>
             <button
               type="button"
+              onClick={() => go('destination', 'trail-maps')}
+              className="py-2 text-left font-body text-label-lg text-on-surface-variant hover:text-primary font-medium cursor-pointer"
+            >
+              Trail Maps
+            </button>
+            <button
+              type="button"
               onClick={() => go('budget')}
               className={mobileLinkClass(activeRoute === 'budget')}
             >
@@ -430,6 +447,12 @@ export function Navbar({
                 </button>
               </div>
             )}
+            <div className="pt-2">
+              <PWAInstallButton
+                variant="mobile-menu"
+                onActionTaken={() => setMobileOpen(false)}
+              />
+            </div>
           </nav>
         </div>
       )}

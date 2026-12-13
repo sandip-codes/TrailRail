@@ -7,6 +7,7 @@ import {
   type DestinationId,
   type RouteName,
 } from '../data/trailData';
+import { trackFeatureEvent } from '../services/analyticsService';
 
 interface BudgetPlannerPageProps {
   initialDestId: DestinationId;
@@ -54,6 +55,11 @@ export function BudgetPlannerPage({
 
   const applyPreset = (preset: Exclude<PresetKey, null>) => {
     setActivePreset(preset);
+    trackFeatureEvent('budget_calculator_use', {
+      destId: preset === 'student' ? 'triund' : preset === 'friends' ? 'sandakphu' : 'kedarkantha',
+      route: 'budget',
+      detail: preset,
+    });
     if (preset === 'student') {
       setDestId('triund');
       setTravellers(1);
@@ -152,6 +158,12 @@ export function BudgetPlannerPage({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    trackFeatureEvent('budget_calculator_use', {
+      destId,
+      route: 'budget',
+      detail: 'calculate',
+      cooldownMs: 8000,
+    });
     summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 

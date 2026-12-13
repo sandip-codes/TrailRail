@@ -1,0 +1,815 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public-safe explorer profile displayed in the community and on profile pages. Contains no email or private PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Public explorer display name."
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^@[a-z0-9_]+$",
+          "description": "Normalized @handle for the explorer."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80000,
+          "description": "HTTPS URL or compact resized data URI for the profile photo."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180,
+          "description": "Short personal bio or tagline."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 50,
+          "description": "City shown publicly when showLocation is true; empty otherwise."
+        },
+        "state": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 50,
+          "description": "State or region shown publicly when showLocation is true; empty otherwise."
+        },
+        "country": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 50,
+          "description": "Country shown publicly when showLocation is true; empty otherwise."
+        },
+        "showProfilePublicly": {
+          "type": "boolean",
+          "description": "Whether other visitors and members may view this profile."
+        },
+        "showLocation": {
+          "type": "boolean",
+          "description": "Whether the explorer exposes their location publicly."
+        },
+        "joinedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Formatted month and year when the explorer joined."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Count of completed bucket list adventures."
+        },
+        "savedCount": {
+          "type": "integer",
+          "description": "Total count of bucket list entries."
+        },
+        "checklistCount": {
+          "type": "integer",
+          "description": "Count of saved trek gear checklists."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "handle",
+        "avatarUrl",
+        "tagline",
+        "city",
+        "state",
+        "country",
+        "showProfilePublicly",
+        "showLocation",
+        "joinedAt",
+        "completedCount",
+        "savedCount",
+        "checklistCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Owner-only private account information isolating PII (email and hidden location fields).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 50
+        },
+        "state": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 50
+        },
+        "country": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 50
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "city",
+        "state",
+        "country",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BucketListItem": {
+      "title": "BucketListItem",
+      "description": "A saved, planned, or completed trekking destination in a user's personal bucket list.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "destId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "location": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Trek", "Destination", "Hiking Route", "Weekend Camp"]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Easy", "Moderate", "Challenging"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["saved", "planned", "completed"]
+        },
+        "targetDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250
+        },
+        "image": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250000
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "destId",
+        "name",
+        "location",
+        "category",
+        "difficulty",
+        "status",
+        "targetDate",
+        "notes",
+        "image",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrekChecklist": {
+      "title": "TrekChecklist",
+      "description": "A user-owned customised essential gear checklist scoped to a specific trek or hike.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "destId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "templateKey": {
+          "type": "string",
+          "enum": ["standard", "winter", "weekend"]
+        },
+        "targetDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (max 150) of gear item maps containing id, name, category, quantity, packed, notes, and custom."
+        },
+        "packedCount": {
+          "type": "integer"
+        },
+        "totalCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "destId",
+        "templateKey",
+        "targetDate",
+        "notes",
+        "items",
+        "packedCount",
+        "totalCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "A public trekking story and travel photograph shared by an authenticated explorer.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^@[a-z0-9_]+$"
+        },
+        "authorAvatar": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80000
+        },
+        "title": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "destId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "state": {
+          "type": "string",
+          "enum": ["West Bengal", "Sikkim", "Himachal Pradesh", "Uttarakhand", "Other"]
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "spend": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "rating": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250000
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "likesCount": {
+          "type": "integer"
+        },
+        "commentsCount": {
+          "type": "integer"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "handle",
+        "authorAvatar",
+        "title",
+        "destId",
+        "dest",
+        "state",
+        "date",
+        "spend",
+        "rating",
+        "image",
+        "quote",
+        "likesCount",
+        "commentsCount",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Marker document keyed by user UID recording a like on a community post.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "A user comment left on a public community post.",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "authorHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^@[a-z0-9_]+$"
+        },
+        "authorAvatar": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80000
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "postId",
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "authorAvatar",
+        "text",
+        "createdAt"
+      ]
+    },
+    "TrailMap": {
+      "title": "TrailMap",
+      "description": "Admin-managed trekking route map record storing verified metadata, reference/GPX coordinates, checkpoints, and downloadable guide references.",
+      "type": "object",
+      "properties": {
+        "destinationId": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "region": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "state": { "type": "string", "enum": ["West Bengal", "Sikkim", "Himachal Pradesh", "Uttarakhand", "Other"] },
+        "routeType": { "type": "string", "enum": ["Point-to-Point", "Out-and-Back", "Loop"] },
+        "difficulty": { "type": "string", "enum": ["Easy", "Moderate", "Difficult", "Very Difficult"] },
+        "typicalDuration": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "documentedDistanceKm": { "type": "number" },
+        "verificationLevel": { "type": "string", "enum": ["verified_gpx", "reference_waypoints", "unverified"] },
+        "trailStatus": { "type": "string", "enum": ["advisory_required", "caution", "closed", "maintenance"] },
+        "published": { "type": "boolean" },
+        "isCustomDestination": { "type": "boolean" },
+        "dataSource": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "lastVerifiedDate": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "detailsJson": { "type": "string", "minLength": 2, "maxLength": 20000 },
+        "checkpointsJson": { "type": "string", "minLength": 2, "maxLength": 180000 },
+        "trackPointsJson": { "type": "string", "minLength": 2, "maxLength": 95000 },
+        "featuresJson": { "type": "string", "minLength": 2, "maxLength": 20000 },
+        "customIllustrationUrl": { "type": "string", "minLength": 0, "maxLength": 240000 },
+        "customPdfGuideUrl": { "type": "string", "minLength": 0, "maxLength": 2048 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "destinationId",
+        "name",
+        "region",
+        "state",
+        "routeType",
+        "difficulty",
+        "typicalDuration",
+        "documentedDistanceKm",
+        "verificationLevel",
+        "trailStatus",
+        "published",
+        "isCustomDestination",
+        "dataSource",
+        "lastVerifiedDate",
+        "detailsJson",
+        "checkpointsJson",
+        "trackPointsJson",
+        "featuresJson",
+        "customIllustrationUrl",
+        "customPdfGuideUrl",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrailReport": {
+      "title": "TrailReport",
+      "description": "Community-submitted trail condition report held in pending moderation before appearing publicly.",
+      "type": "object",
+      "properties": {
+        "routeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "destinationName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorHandle": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^@[a-z0-9_]+$" },
+        "reportType": { "type": "string", "enum": ["condition", "closure", "damage", "weather", "checkpoint", "photo"] },
+        "checkpointName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "observedDate": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 225000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "moderatorNote": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "routeId",
+        "destinationName",
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "reportType",
+        "checkpointName",
+        "observedDate",
+        "summary",
+        "photoUrl",
+        "status",
+        "moderatorNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Admin-managed user directory record storing registration metadata, signup method, last login, and account status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^@[a-z0-9_]+$" },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 80000 },
+        "signupMethod": { "type": "string", "enum": ["google", "password"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "handle",
+        "avatarUrl",
+        "signupMethod",
+        "accountStatus",
+        "lastLoginAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Deduplicated in-dashboard registration notification visible exclusively to the administrator.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["new_registration"] },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "userEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "signupMethod": { "type": "string", "enum": ["google", "password"] },
+        "registeredAtIso": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "isRead": { "type": "boolean" },
+        "emailSent": { "type": "boolean" },
+        "emailStatus": { "type": "string", "enum": ["sent", "not_configured", "skipped", "error"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "type",
+        "userName",
+        "userEmail",
+        "signupMethod",
+        "registeredAtIso",
+        "isRead",
+        "emailSent",
+        "emailStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Non-PII feature and destination engagement event recorded for authenticated members alongside Google Analytics 4.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventName": {
+          "type": "string",
+          "enum": [
+            "destination_search",
+            "destination_view",
+            "trail_map_view",
+            "trail_map_download",
+            "checklist_interaction",
+            "budget_calculator_use",
+            "maku_interaction",
+            "trip_planner_use",
+            "weather_section_view"
+          ]
+        },
+        "destId": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "route": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "dayKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "eventName", "destId", "route", "dayKey", "createdAt"]
+    },
+    "SharedChecklist": {
+      "title": "SharedChecklist",
+      "description": "Public view-only snapshot of a user's trek checklist containing no email or private PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceChecklistId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "targetDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "sharedAtIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (max 150) of gear item maps (id, name, category, packed, quantity, notes)."
+        },
+        "packedCount": {
+          "type": "integer"
+        },
+        "totalCount": {
+          "type": "integer"
+        },
+        "completionPct": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "sourceChecklistId",
+        "title",
+        "targetDate",
+        "notes",
+        "sharedAtIso",
+        "items",
+        "packedCount",
+        "totalCount",
+        "completionPct",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public-safe user profile documents respecting showProfilePublicly and omitting email PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private owner-only user PII document storing email and canonical location."
+    },
+    "/users/{userId}/bucketList/{itemId}": {
+      "schema": { "$ref": "#/entities/BucketListItem" },
+      "description": "Per-user bucket list items (saved, planned, completed)."
+    },
+    "/users/{userId}/checklists/{checklistId}": {
+      "schema": { "$ref": "#/entities/TrekChecklist" },
+      "description": "Per-user customised trek gear checklists."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Shared community trekking stories and travel photos."
+    },
+    "/posts/{postId}/likes/{likeUserId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Subcollection tracking individual user likes on a post."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Subcollection storing comments on a community post."
+    },
+    "/trailMaps/{routeId}": {
+      "schema": { "$ref": "#/entities/TrailMap" },
+      "description": "Admin-managed trail map records, GPX tracks, and custom destinations."
+    },
+    "/trailReports/{reportId}": {
+      "schema": { "$ref": "#/entities/TrailReport" },
+      "description": "Community-submitted trail condition observations subject to admin moderation."
+    },
+    "/userAccounts/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Admin-only user management directory plus owner's own lastLogin sync."
+    },
+    "/adminNotifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "Admin-only deduplicated registration notifications (keyed reg_<uid>)."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Admin-readable feature usage telemetry events logged by authenticated members."
+    },
+    "/sharedChecklists/{shareId}": {
+      "schema": { "$ref": "#/entities/SharedChecklist" },
+      "description": "View-only publicly shareable trek checklist snapshots keyed by backend-generated tokens."
+    }
+  }
+}

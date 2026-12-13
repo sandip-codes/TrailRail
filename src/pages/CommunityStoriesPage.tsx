@@ -22,6 +22,7 @@ interface CommunityStoriesPageProps {
   onAddStory: (story: CommunityStory) => void;
   onDeleteStory: (storyId: string) => void;
   onToggleLike: (storyId: string) => void;
+  onExpandComments: (storyId: string) => void;
   onAddComment: (storyId: string, text: string) => void;
   onDeleteComment: (storyId: string, commentId: string) => void;
   onSelectDestination: (id: DestinationId) => void;
@@ -39,6 +40,7 @@ export function CommunityStoriesPage({
   onAddStory,
   onDeleteStory,
   onToggleLike,
+  onExpandComments,
   onAddComment,
   onDeleteComment,
   onSelectDestination,
@@ -84,7 +86,7 @@ export function CommunityStoriesPage({
     if (!file) return;
     setPhotoError(null);
     try {
-      const resized = await resizeImageToDataUrl(file, 1080, 0.78);
+      const resized = await resizeImageToDataUrl(file, 820, 0.72, 225000);
       setUploadedPhoto(resized);
     } catch (err) {
       setPhotoError(err instanceof Error ? err.message : 'Unable to process image.');
@@ -145,7 +147,11 @@ export function CommunityStoriesPage({
   };
 
   const toggleComments = (storyId: string) => {
-    setExpandedComments((prev) => ({ ...prev, [storyId]: !prev[storyId] }));
+    setExpandedComments((prev) => {
+      const next = !prev[storyId];
+      if (next) onExpandComments(storyId);
+      return { ...prev, [storyId]: next };
+    });
   };
 
   const handleCommentSubmit = (e: FormEvent, storyId: string) => {
@@ -275,8 +281,13 @@ export function CommunityStoriesPage({
             const authorAvatar = liveAuthor?.avatar ?? st.authorAvatar;
             const isOwner = Boolean(currentUser && st.authorId === currentUser.id);
             const likes = st.likes ?? [];
-            const hasLiked = Boolean(currentUser && likes.includes(currentUser.id));
+            const hasLiked =
+              st.likedByMe !== undefined
+                ? st.likedByMe
+                : Boolean(currentUser && likes.includes(currentUser.id));
+            const likeCount = st.likesCount ?? likes.length;
             const comments = st.comments ?? [];
+            const commentCount = st.commentsCount ?? comments.length;
             const commentsOpen = Boolean(expandedComments[st.id]);
 
             return (
@@ -378,7 +389,7 @@ export function CommunityStoriesPage({
                         >
                           favorite
                         </span>
-                        <span>{likes.length}</span>
+                        <span>{likeCount}</span>
                       </button>
 
                       <button
@@ -390,7 +401,7 @@ export function CommunityStoriesPage({
                         <span className="material-symbols-outlined text-lg" aria-hidden="true">
                           chat_bubble_outline
                         </span>
-                        <span>{comments.length}</span>
+                        <span>{commentCount}</span>
                       </button>
 
                       <span className="font-mono text-label-sm text-on-surface-variant tabular-nums">

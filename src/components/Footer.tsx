@@ -1,4 +1,5 @@
 import type { RouteName } from '../data/trailData';
+import { PWAInstallButton } from './pwa/PWAInstallButton';
 
 interface FooterProps {
   onNavigate: (route: RouteName, sectionId?: string) => void;
@@ -84,6 +85,9 @@ export function Footer({ onNavigate }: FooterProps) {
             >
               My Dashboard
             </button>
+            <div className="pt-1">
+              <PWAInstallButton variant="footer" />
+            </div>
           </div>
 
           <div className="md:col-span-2 flex flex-col items-start gap-gutter-xs">

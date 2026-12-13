@@ -2,6 +2,7 @@ export type RouteName =
   | 'home'
   | 'destination'
   | 'checklist'
+  | 'shared-checklist'
   | 'budget'
   | 'community'
   | 'dashboard'
@@ -104,6 +105,10 @@ export interface CommunityStory {
   quote: string;
   likes?: string[];
   comments?: PostComment[];
+  likesCount?: number;
+  commentsCount?: number;
+  likedByMe?: boolean;
+  isCloud?: boolean;
   createdAt?: string;
 }
 
@@ -127,6 +132,10 @@ export interface GearRentalOption {
 }
 
 export const HERO_IMAGE = '/assets/trails/hero_himalaya_trek.jpg';
+export const HERO_SUNRISE_VIDEO = '/assets/videos/hero_himalaya_sunrise.mp4';
+export const HERO_SUNRISE_POSTER = '/assets/trails/hero_himalaya_sunrise.jpg';
+export const HERO_SUNSET_VIDEO = '/assets/videos/hero_himalaya_sunrise.mp4';
+export const HERO_SUNSET_POSTER = '/assets/trails/hero_himalaya_sunrise.jpg';
 
 export const CTA_MOUNTAINS_IMAGE = '/assets/trails/cta_himalaya_sunset.jpg';
 

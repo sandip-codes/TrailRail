@@ -22,12 +22,21 @@ import {
   type GalleryPhoto,
   type RouteName,
 } from '../data/trailData';
+import type { TrailMapRecord } from '../data/trailMapsData';
 import { resizeImageToDataUrl } from '../utils/imageUpload';
 import { UserAvatar } from '../components/UserAvatar';
 import { TrailImage } from '../components/TrailImage';
+import { AdminTrailMapsPanel } from '../components/maps/AdminTrailMapsPanel';
+import { AdminDashboardPanel } from '../components/admin/AdminDashboardPanel';
 
 interface DashboardPageProps {
   user: UserProfile;
+  isAdmin?: boolean;
+  adminUnreadCount?: number;
+  onAdminUnreadCountChange?: (count: number) => void;
+  cloudTrailMaps?: Record<string, TrailMapRecord>;
+  onTrailMapsChanged?: (updatedAll: TrailMapRecord[]) => void;
+  onPreviewTrailMap?: (destinationId: string) => void;
   activeTab: DashboardTab;
   onChangeTab: (tab: DashboardTab) => void;
   bucketList: BucketListItem[];
@@ -54,6 +63,7 @@ interface DashboardPageProps {
     notes: string,
   ) => void;
   onDeleteChecklist: (checklistId: string) => void;
+  onShareChecklist?: (checklist: TrekChecklist) => void;
   onAddStory: (story: CommunityStory) => void;
   onUpdateStory: (
     storyId: string,
@@ -84,6 +94,12 @@ const TABS: Array<{ id: DashboardTab; label: string; icon: string }> = [
 
 export function DashboardPage({
   user,
+  isAdmin = false,
+  adminUnreadCount = 0,
+  onAdminUnreadCountChange,
+  cloudTrailMaps = {},
+  onTrailMapsChanged,
+  onPreviewTrailMap,
   activeTab,
   onChangeTab,
   bucketList,
@@ -102,6 +118,7 @@ export function DashboardPage({
   onOpenOrCreateNamedChecklist,
   onCreateCustomChecklist,
   onDeleteChecklist,
+  onShareChecklist,
   onAddStory,
   onUpdateStory,
   onDeleteStory,
@@ -171,8 +188,8 @@ export function DashboardPage({
     () =>
       userPosts.reduce(
         (acc, p) => ({
-          likes: acc.likes + (p.likes?.length ?? 0),
-          comments: acc.comments + (p.comments?.length ?? 0),
+          likes: acc.likes + (p.likesCount ?? p.likes?.length ?? 0),
+          comments: acc.comments + (p.commentsCount ?? p.comments?.length ?? 0),
         }),
         { likes: 0, comments: 0 },
       ),
@@ -252,7 +269,7 @@ export function DashboardPage({
     if (!file) return;
     setPostPhotoError(null);
     try {
-      const resized = await resizeImageToDataUrl(file, 1080, 0.78);
+      const resized = await resizeImageToDataUrl(file, 820, 0.72, 225000);
       setPostPhoto(resized);
     } catch (err) {
       setPostPhotoError(err instanceof Error ? err.message : 'Unable to upload image.');
@@ -371,7 +388,14 @@ export function DashboardPage({
             aria-label="Dashboard sections"
             className="flex flex-wrap items-center gap-gutter-xs border-t border-outline-variant pt-gutter-md"
           >
-            {TABS.map((tab) => {
+            {(isAdmin
+              ? [
+                  ...TABS,
+                  { id: 'admin-console' as DashboardTab, label: 'Admin Console', icon: 'admin_panel_settings' },
+                  { id: 'map-manager' as DashboardTab, label: 'Map Manager', icon: 'edit_location_alt' },
+                ]
+              : TABS
+            ).map((tab) => {
               const selected = tab.id === activeTab;
               return (
                 <button
@@ -402,6 +426,11 @@ export function DashboardPage({
                   {tab.id === 'my-posts' && (
                     <span className="text-label-sm opacity-80 tabular-nums">
                       ({userPosts.length})
+                    </span>
+                  )}
+                  {tab.id === 'admin-console' && adminUnreadCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary text-[11px] font-semibold leading-none tabular-nums">
+                      {adminUnreadCount}
                     </span>
                   )}
                 </button>
@@ -1201,13 +1230,28 @@ export function DashboardPage({
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant">
-                      <button
-                        type="button"
-                        onClick={() => onOpenChecklist(list.id)}
-                        className="px-3.5 py-2 rounded-md bg-primary text-on-primary hover:bg-primary-container font-body text-label-sm cursor-pointer"
-                      >
-                        Open Checklist
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onOpenChecklist(list.id)}
+                          className="px-3.5 py-2 rounded-md bg-primary text-on-primary hover:bg-primary-container font-body text-label-sm cursor-pointer"
+                        >
+                          Open Checklist
+                        </button>
+                        {onShareChecklist && (
+                          <button
+                            type="button"
+                            onClick={() => onShareChecklist(list)}
+                            aria-label={`Share ${list.title} checklist`}
+                            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-md bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary font-body text-label-sm cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-base text-primary" aria-hidden="true">
+                              share
+                            </span>
+                            <span>Share</span>
+                          </button>
+                        )}
+                      </div>
                       {checklists.length > 1 &&
                         (confirming ? (
                           <div className="flex items-center gap-1.5">
@@ -1555,13 +1599,13 @@ export function DashboardPage({
                             <span className="material-symbols-outlined text-base" aria-hidden="true">
                               favorite
                             </span>
-                            {post.likes?.length ?? 0}
+                            {post.likesCount ?? post.likes?.length ?? 0}
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <span className="material-symbols-outlined text-base" aria-hidden="true">
                               chat_bubble
                             </span>
-                            {post.comments?.length ?? 0}
+                            {post.commentsCount ?? post.comments?.length ?? 0}
                           </span>
                         </div>
                         <div className="flex items-center gap-3">
@@ -1756,6 +1800,22 @@ export function DashboardPage({
               </div>
             </section>
           </div>
+        )}
+
+        {activeTab === 'admin-console' && isAdmin && (
+          <AdminDashboardPanel
+            onUnreadCountChange={onAdminUnreadCountChange}
+            onSelectDestination={onSelectDestination}
+          />
+        )}
+
+        {activeTab === 'map-manager' && isAdmin && (
+          <AdminTrailMapsPanel
+            adminUid={user.id}
+            cloudOverrides={cloudTrailMaps}
+            onMapsChanged={(rows) => onTrailMapsChanged?.(rows)}
+            onPreviewRoute={(destId) => onPreviewTrailMap?.(destId)}
+          />
         )}
       </div>
     </main>
